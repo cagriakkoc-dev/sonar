@@ -17304,12 +17304,13 @@
   "tarih": "30.11.2026 22:11:32",
   "yil": 2026,
   "donem": "9 Aylık",
-  "durum": "bekliyor",
+  "durum": "elle",
   "dosyalar": [
    "bildirim.html",
    "4028328da1fcbb9e01a22dd8ffb66169.bin"
   ],
-  "deneme": 2
+  "deneme": 3,
+  "hata": "python3 bekci/araclar/genel/ozet_uret.py BTCIM: ner/work/sonar-site/sonar-site/bekci/araclar/genel/ozet_uret.py\", line 68, in <module>\n    if NPK == 'net_profit_parent' and det['mi'][0] is not None: y"
  },
  {
   "id": 1704016,
@@ -17339,7 +17340,7 @@
    "4028328da1fcbb9e01a22dd5e284611e.bin",
    "4028328da1fcbb9e01a22dd5e28f611f.bin"
   ],
-  "deneme": 1
+  "deneme": 2
  },
  {
   "id": 1704023,
@@ -17352,6 +17353,7 @@
   "durum": "bekliyor",
   "dosyalar": [
    "bildirim.html"
-  ]
+  ],
+  "deneme": 1
  }
 ]
