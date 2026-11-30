@@ -87,7 +87,7 @@ body,button,select,table,svg text{font-variant-numeric:tabular-nums}
 
 .viz{margin:26px 0;padding:16px 18px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.viz figcaption{text-align:left;display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.viz figcaption b{font:700 16px var(--f-display)}.viz figcaption span{font-size:13px;color:var(--muted)}.viz svg{width:100%;height:auto;display:block}.viz footer{margin-top:8px;font-size:11.5px;color:var(--faint);text-align:right}.viz-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.viz-k>div{background:var(--panel2,var(--bg));border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:3px}.viz-k span{font-size:12px;color:var(--muted)}.viz-k b{font:700 22px var(--f-mono);letter-spacing:-.02em}.viz-k i{font:600 12.5px var(--f-mono);font-style:normal}.viz-k small{font-size:11.5px;color:var(--faint)}.viz-l{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:4px}.viz-l i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 /* haber görselleri */
-.hfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,280px));gap:12px;margin-top:16px}.hfigs figure{margin:0}.hfigs canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.hbody{max-width:none!important;margin:0!important}
+.hfigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,280px));gap:12px;margin-top:16px}.hfigs.land{grid-template-columns:minmax(0,880px)}.hfigs figure{margin:0}.hfigs canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.hbody{max-width:none!important;margin:0!important}
 /* arama */
 @media (max-width:1099px){.rail .wrap{flex-wrap:wrap;row-gap:8px}.srchhost{flex:1 1 200px}.tickers{order:3;flex:1 1 100%}}
 .srchhost{flex:0 1 280px;min-width:140px}
@@ -2346,7 +2346,7 @@ function renderHaber(t,id){const c=BY[t],n=(c?.news||[]).find(x=>String(x.id)===
   app.innerHTML=`<div class="ozbar"><button class="chip" data-back="${c.t}">← ${esc(c.t)} sayfası</button><button class="chip" data-back="HABERLER-${c.t}">${esc(c.t)} haberleri</button><button class="chip" data-back="HABERLER">Tüm haberler</button></div>
    <section class="ozhero"><span class="logo"><img src="${LOGOS[c.t]}" alt=""></span><div><div class="eyebrow">${esc(c.name)} · ${esc(n.tur||'Haber')} · ${esc(n.date)}</div><h1>${esc(n.headline)}</h1>
    <div class="ozbasis"><span class="badge" style="color:var(--accent)">Yapay zekâ desteğiyle özetlendi</span><span>${esc(newsTitle(c,n))}</span></div></div></section>
-   <div class="grid"><div class="panel s12"><div class="ph"><h2>Ne açıklandı?</h2></div>${n.body?.length?`<div class="subart hbody">${n.body.map(b=>blockHTML(b)).join('')}</div>`:`<ul class="hbul">${(n.bullets||[]).map(b=>`<li>${gtx(b)}</li>`).join('')}</ul>${n.context?`<div class="ozctx" style="margin-top:12px"><p>${gtx(n.context)}</p></div>`:''}`}${CT.length?`<div class="hfigs">${CT.map((t,i)=>`<figure><canvas data-hc="${i}" width="1080" height="1350" role="img" aria-label="${esc(t.card.title||n.title)}"></canvas></figure>`).join('')}</div>`:''}<p class="src" style="margin-top:12px">Kaynak: ${lk(n.sources)}</p></div>
+   <div class="grid"><div class="panel s12"><div class="ph"><h2>Ne açıklandı?</h2></div>${n.body?.length?`<div class="subart hbody">${n.body.map(b=>blockHTML(b)).join('')}</div>`:`<ul class="hbul">${(n.bullets||[]).map(b=>`<li>${gtx(b)}</li>`).join('')}</ul>${n.context?`<div class="ozctx" style="margin-top:12px"><p>${gtx(n.context)}</p></div>`:''}`}${CT.length?`<div class="hfigs${HLAND()?' land':''}">${CT.map((t,i)=>`<figure><canvas data-hc="${i}" width="${HLAND()?1920:1080}" height="${HLAND()?1080:1350}" role="img" aria-label="${esc(t.card.title||n.title)}"></canvas></figure>`).join('')}</div>`:''}<p class="src" style="margin-top:12px">Kaynak: ${lk(n.sources)}</p></div>
    ${n.social?socialHTML(c):''}</div><p class="note">${esc(n.note||'')}</p>`;
   app.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back));if(CT.length)(document.fonts?.ready||Promise.resolve()).then(()=>{const k=c.summary;c.summary=HS;CT.forEach((t,i)=>{const cv=$(`[data-hc="${i}"]`);if(cv)drawCardAt(c,i,cv)});c.summary=k});if(n.social)wireSocial(c);
 }
@@ -2420,6 +2420,8 @@ function wireSocial(c){const T=c.summary.social.tweets,IK=c.summary.social.mode=
   $('#cpall').onclick=e=>copyTxt(IK?T.map((t,i)=>`Seri ${i+1}\n\nAna tweet:\n${t.t}${t.ek?`\n\nEk tweet:\n${t.ek}`:''}\n\nYanıt:\n${seriReply(c,i)}`).join('\n\n———\n\n'):T.map(t=>t.t).join('\n\n———\n\n'),e.currentTarget);
   $('#dlall').onclick=async()=>{for(let i=0;i<T.length;i++){if(!T[i].card)continue;await dlCanvas($(`[data-cv="${i}"]`),nm(i));await new Promise(r=>setTimeout(r,350))}};
   (document.fonts?.ready||Promise.resolve()).then(()=>T.forEach((t,i)=>{if(t.card)drawTweetCard(c,i)}));}
+/* haber görünümünde kart: masaüstünde yatay (1920×1080), mobilde dikey (1080×1350); eşik geçilince yeniden çizilir */
+const HMQ=matchMedia('(min-width:900px)'),HLAND=()=>HMQ.matches;HMQ.addEventListener?.('change',()=>{if(document.querySelector('.hfigs'))render()});
 function drawTweetCard(c,i){const cv=$(`[data-cv="${i}"]`);if(cv)drawCardAt(c,i,cv)}
 function drawCardAt(c,i,cv){const g=cv.getContext('2d'),S=c.summary,T=S.social.tweets,C=T[i].card,W=cv.width,H=cv.height,land=W>H,M=land?96:72,SC=land?1.12:1;
   const F='"Plus Jakarta Sans","Segoe UI",Arial,sans-serif',up='#3fd4a0',dn='#ff7d6e',fg='#e7ecf3',mu='#8a97aa',pn='#1b2431',co=lift(c.color)||'#7cc4ff';
@@ -2432,7 +2434,11 @@ function drawCardAt(c,i,cv){const g=cv.getContext('2d'),S=c.summary,T=S.social.t
   g.fillStyle='#0f141c';g.fillRect(0,0,W,H);g.fillStyle=co;g.fillRect(0,0,W,12);
   t(C.head||(c.t+' · '+S.p.slice(0,4)+'/'+(+S.p.slice(5,7))+' bilanço'),M,96,30,700,co);
   if(S.social.mode!=='ikili'){rr(W-M-110,60,110,52,26,pn);t((i+1)+' / '+T.length,W-M-55,96,26,700,fg,'center')}
-  t(C.title,M,land?190:200,58,800,fg);let y=land?250:262;
+  /* başlık: sığmazsa önce küçülür, yine sığmazsa iki satıra sarılır (kesilmez) */
+  const tl=String(C.title||''),tmw=W-2*M;let tsz=58;while(tsz>40&&tw(tl,tsz,800)>tmw)tsz-=2;let TL=[tl];
+  if(tw(tl,tsz,800)>tmw){const wr=z=>{const L=[];let cur='';tl.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(cur&&tw(n,z,800)>tmw){L.push(cur);cur=x}else cur=n});if(cur)L.push(cur);return L};
+    while(tsz>30&&wr(tsz).length>2)tsz-=2;TL=wr(tsz);if(TL.length>2){TL=TL.slice(0,2);while(TL[1].length>1&&tw(TL[1]+'…',tsz,800)>tmw)TL[1]=TL[1].replace(/\s*\S+$/,'');TL[1]+='…'}}
+  const tlh=Math.round(tsz*1.18*SC);TL.forEach((x,i)=>t(x,M,(land?190:200)+i*tlh,tsz,800,fg));let y=(land?250:262)+(TL.length-1)*tlh;
   /* reel / nominal esas (TMS 29): yıllık = cari raporun karşılaştırma sütunuyla reel, çeyreklik nominal */
   const YK=!T29(c)?'nominal':/karşılaştırma sütunu/.test(S.basis||'')?'reel':'nominal',QK='nominal',ecol=k=>k==='reel'?up:'#e0a640';
   const esOf=lb=>lb===QL(S.yago)||lb===QS(S.yago)?YK:lb===QL(S.prev)||lb===QS(S.prev)?QK:null;
