@@ -36,6 +36,22 @@ def _js(yol, vars_=None):
     try: return json.load(open(yol, encoding="utf-8"))
     except Exception: return vars_ if vars_ is not None else []
 
+# şirket adı sözlüğü (Cagri, 19-30 Kas): model adı yanlış yazarsa tweet atılmadan düzeltilir
+ADLAR = {"EUREN": "Europen Endüstri"}
+ADHATALI = {"Europower Enerji": "Europen Endüstri", "Europower": "Europen Endüstri"}
+def _ad_duzelt(m):
+    for y, d in ADHATALI.items(): m = m.replace(y, d)
+    return m
+
+BIST100_AKTIF = os.path.join(BASE, "bist100_aktif")  # bu dosya varsa yalnız BIST 100 şirketleri için tweet atılır
+BIST100_LISTE = os.path.join(BASE, "bist100.json")
+BIST100_EK = set()  # istisna hisseler (şimdilik boş)
+def bist100_disi(hisse):
+    if not hisse or not os.path.exists(BIST100_AKTIF): return False
+    liste = set(_js(BIST100_LISTE, {}).get("hisseler", []))
+    if not liste: return False
+    return hisse.upper() not in liste and hisse.upper() not in BIST100_EK
+
 def _kaydet(k):
     json.dump(k[-600:], open(KAYIT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -117,7 +133,7 @@ Dil: akıcı, sade, formal ama robot gibi değil Türkçe. Yapı: önce bilgi (n
 Doğal anlatım: bildirimde neyin bulunmadığını söyleme ("Bildirimde rakam yok", "tutar belirtilmedi", "ayrıntı verilmedi" gibi cümleler yasak); yalnız var olan bilgiyi ve bağlamı yaz. Sunum veya genel özel durum bildirimlerinde ne açıklandığını ve şirket için neden önemli olduğunu anlat.
 Pay geri alımı bildiriminde: alınan lot (adet) ve tutarı, kaynakta yazıyorsa ortalama fiyatı ve şirket sermayesine oranını (%) mutlaka ver; oran kaynakta yoksa kendin hesaplama, yazma.
 Biçim: noktalı virgül (;) kullanma. Birden çok bilgi varsa onları ";" ile tek cümleye bağlama; boş satırla ayrılmış kısa paragraflar halinde ya da her biri "• " ile başlayan kısa maddeler halinde ver (madde işareti yalnız "•"). Tweet bir muhabir notu gibi okunmalı, ama tek uzun cümle olmamalı.
-Yasaklar: "Neden önemli?" / "Önemi:" gibi başlık; emoji, hashtag, $ işareti; bağlantı ve alan adı (kap.org.tr dahil); tahmin ve tavsiye (al/sat, hedef fiyat, yükselir/düşer, fırsat); kaynakta olmayan her rakam; hisse kodu tweette mutlaka geçer ve öne alınır: önce kod, parantez içinde şirket adı, örneğin "PAHOL (Pasifik Holding) ..." biçiminde; kodu yalnız bir kez ve düz yazıyla yaz.
+Şirket adları: EUREN = Europen Endüstri (Europower değil). Yasaklar: "Neden önemli?" / "Önemi:" gibi başlık; emoji, hashtag, $ işareti; bağlantı ve alan adı (kap.org.tr dahil); tahmin ve tavsiye (al/sat, hedef fiyat, yükselir/düşer, fırsat); kaynakta olmayan her rakam; hisse kodu tweette mutlaka geçer ve öne alınır: önce kod, parantez içinde şirket adı, örneğin "PAHOL (Pasifik Holding) ..." biçiminde; kodu yalnız bir kez ve düz yazıyla yaz.
 Yorum yalnız bağlam verir: geçmişle kıyas, büyüklük (verilen Sonar büyüklükleri ve metindeki rakamlarla), şirket için ne anlama geldiği. Rakam hesaplama; kaynakta yazan rakamları kullan. Son 20 tweetle açılış, cümle yapısı ve kapanış tekrar etmemeli; her tweet farklı kalıpla başlar.
 En çok 270 karakter. Çıktı: {"tweet": "...", "kart": {"baslik": "en çok 6 kelimelik kart başlığı", "satirlar": [["etiket", "değer"], ...]}}. Kart tweetin görselidir: 3-5 satır, her satır kısa etiket + kaynakta yazan değer (lot, tutar, fiyat, oran, tarih, süre gibi). Etiket en çok 4 kelime, değer en çok 22 karakter ve kaynaktaki rakamlarla birebir (örn. "4.100.000 lot", "%0,09", "1,68-1,70 TL"). Başlıkta ve satırlarda hisse kodu, marka adı, kullanıcı adı, bağlantı, # veya @ olmasın; rakam hesaplama."""
 
@@ -460,6 +476,7 @@ def x_gorsel(yol):
 
 def x_paylas(metin, gorsel=None, yanit=None):
     """Tweet atar; (tweet_id, gorsel_hatasi) döner."""
+    metin = _ad_duzelt(metin)
     url = "https://api.x.com/2/tweets"; payload = {"text": metin}; ghata = None
     if yanit: payload["reply"] = {"in_reply_to_tweet_id": str(yanit)}
     if gorsel:
@@ -694,6 +711,7 @@ def isle(token, chat, kaynak, kid, hisse, baslik, ozet, fr=False, link="", metin
     if os.path.exists(DURDUR) or not KEY: return None
     kayit = _js(KAYIT); anahtar = f"{kaynak}-{kid}"
     if any(k.get("id") == anahtar for k in kayit): return None
+    if not zorla and bist100_disi(hisse): return None  # BIST 100 dışı: kayıt tutma, tweet yok
     simdi = datetime.datetime.now(datetime.timezone.utc); k = {"id": anahtar, "hisse": hisse, "baslik": baslik[:150], "t": simdi.isoformat(timespec="seconds"), "mod": "golge"}
     try:
         sebep = on_eleme(hisse, baslik, ozet or "")
