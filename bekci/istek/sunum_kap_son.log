@@ -1,68 +1,423 @@
-2025-12-01 2025-12-15 2000 bildirim; sunum adayı şimdiye dek 6
-2025-12-16 2025-12-30 2000 bildirim; sunum adayı şimdiye dek 9
-2025-12-31 2026-01-14 2000 bildirim; sunum adayı şimdiye dek 10
-2026-01-15 2026-01-29 2000 bildirim; sunum adayı şimdiye dek 10
-2026-01-30 2026-02-13 2000 bildirim; sunum adayı şimdiye dek 13
-2026-02-14 2026-02-28 2000 bildirim; sunum adayı şimdiye dek 20
-2026-03-01 2026-03-15 2000 bildirim; sunum adayı şimdiye dek 27
-2026-03-16 2026-03-30 2000 bildirim; sunum adayı şimdiye dek 31
-2026-03-31 2026-04-14 2000 bildirim; sunum adayı şimdiye dek 33
-2026-04-15 2026-04-29 2000 bildirim; sunum adayı şimdiye dek 39
-2026-04-30 2026-05-14 2000 bildirim; sunum adayı şimdiye dek 57
-2026-05-15 2026-05-29 2000 bildirim; sunum adayı şimdiye dek 63
-2026-05-30 2026-06-13 2000 bildirim; sunum adayı şimdiye dek 68
-2026-06-14 2026-06-28 2000 bildirim; sunum adayı şimdiye dek 70
-2026-06-29 2026-07-13 2000 bildirim; sunum adayı şimdiye dek 71
-2026-07-14 2026-07-28 2000 bildirim; sunum adayı şimdiye dek 73
-2026-07-29 2026-08-12 2000 bildirim; sunum adayı şimdiye dek 84
-2026-08-13 2026-08-27 2000 bildirim; sunum adayı şimdiye dek 95
-2026-08-28 2026-09-11 2000 bildirim; sunum adayı şimdiye dek 110
-2026-09-12 2026-09-26 2000 bildirim; sunum adayı şimdiye dek 110
-2026-09-27 2026-10-11 2000 bildirim; sunum adayı şimdiye dek 112
-2026-10-12 2026-10-26 2000 bildirim; sunum adayı şimdiye dek 114
-2026-10-27 2026-11-10 2000 bildirim; sunum adayı şimdiye dek 134
-2026-11-11 2026-11-25 2000 bildirim; sunum adayı şimdiye dek 147
-2026-11-26 2026-12-01 1114 bildirim; sunum adayı şimdiye dek 147
-toplam 49114 bildirim, 147 sunum adayı, 144 kayıt eklendi; şirket: 77
-  KARSN 11.12.2025 11:28:58 Tedarikçi Sunumu
-  AKSGY 08.12.2025 17:08:20 Yatırımcı Sunumu hk.
-  GENIL 05.12.2025 17:43:48 2025 3. Çeyrek Yatırımcı Sunumu
-  ORGE 04.12.2025 14:18:29 Analist Sunumu hakkında
-  TNZTP 03.12.2025 20:40:35 2025 Yılı 3. Çeyrek Yatırımcı Sunumu
+2025-12-01 195 bildirim; 0 aday
+2025-12-02 200 bildirim; 1 aday
+2025-12-03 181 bildirim; 2 aday
+2025-12-04 198 bildirim; 3 aday
+2025-12-05 215 bildirim; 4 aday
+2025-12-06 3 bildirim; 4 aday
+2025-12-07 0 bildirim; 4 aday
+2025-12-08 180 bildirim; 5 aday
+2025-12-09 193 bildirim; 5 aday
+2025-12-10 211 bildirim; 5 aday
+2025-12-11 171 bildirim; 5 aday
+2025-12-12 199 bildirim; 5 aday
+2025-12-13 2 bildirim; 5 aday
+2025-12-14 3 bildirim; 5 aday
+2025-12-15 202 bildirim; 5 aday
+2025-12-16 181 bildirim; 5 aday
+2025-12-17 196 bildirim; 5 aday
+2025-12-18 195 bildirim; 6 aday
+2025-12-19 225 bildirim; 7 aday
+2025-12-20 2 bildirim; 7 aday
+2025-12-21 1 bildirim; 7 aday
+2025-12-22 247 bildirim; 7 aday
+2025-12-23 215 bildirim; 7 aday
+2025-12-24 248 bildirim; 8 aday
+2025-12-25 195 bildirim; 9 aday
+2025-12-26 203 bildirim; 9 aday
+2025-12-27 4 bildirim; 9 aday
+2025-12-28 6 bildirim; 9 aday
+2025-12-29 278 bildirim; 9 aday
+2025-12-30 399 bildirim; 9 aday
+2025-12-31 366 bildirim; 9 aday
+2026-01-01 7 bildirim; 9 aday
+2026-01-02 211 bildirim; 9 aday
+2026-01-03 24 bildirim; 9 aday
+2026-01-04 2 bildirim; 9 aday
+2026-01-05 239 bildirim; 9 aday
+2026-01-06 335 bildirim; 9 aday
+2026-01-07 220 bildirim; 9 aday
+2026-01-08 250 bildirim; 9 aday
+2026-01-09 241 bildirim; 9 aday
+2026-01-10 1 bildirim; 9 aday
+2026-01-11 5 bildirim; 9 aday
+2026-01-12 205 bildirim; 9 aday
+2026-01-13 218 bildirim; 9 aday
+2026-01-14 245 bildirim; 9 aday
+2026-01-15 266 bildirim; 9 aday
+2026-01-16 201 bildirim; 9 aday
+2026-01-17 5 bildirim; 9 aday
+2026-01-18 0 bildirim; 9 aday
+2026-01-19 232 bildirim; 9 aday
+2026-01-20 199 bildirim; 9 aday
+2026-01-21 168 bildirim; 9 aday
+2026-01-22 165 bildirim; 9 aday
+2026-01-23 165 bildirim; 9 aday
+2026-01-24 42 bildirim; 9 aday
+2026-01-25 1 bildirim; 9 aday
+2026-01-26 201 bildirim; 9 aday
+2026-01-27 202 bildirim; 9 aday
+2026-01-28 171 bildirim; 9 aday
+2026-01-29 216 bildirim; 9 aday
+2026-01-30 348 bildirim; 9 aday
+2026-01-31 17 bildirim; 9 aday
+2026-02-01 2 bildirim; 9 aday
+2026-02-02 225 bildirim; 9 aday
+2026-02-03 204 bildirim; 10 aday
+2026-02-04 198 bildirim; 11 aday
+2026-02-05 197 bildirim; 11 aday
+2026-02-06 271 bildirim; 11 aday
+2026-02-07 23 bildirim; 11 aday
+2026-02-08 0 bildirim; 11 aday
+2026-02-09 243 bildirim; 11 aday
+2026-02-10 208 bildirim; 12 aday
+2026-02-11 180 bildirim; 12 aday
+2026-02-12 186 bildirim; 12 aday
+2026-02-13 308 bildirim; 12 aday
+2026-02-14 24 bildirim; 12 aday
+2026-02-15 3 bildirim; 12 aday
+2026-02-16 283 bildirim; 12 aday
+2026-02-17 679 bildirim; 15 aday
+2026-02-18 324 bildirim; 16 aday
+2026-02-19 611 bildirim; 16 aday
+2026-02-20 319 bildirim; 16 aday
+2026-02-21 12 bildirim; 16 aday
+2026-02-22 1 bildirim; 16 aday
+2026-02-23 341 bildirim; 16 aday
+2026-02-24 301 bildirim; 16 aday
+2026-02-25 363 bildirim; 18 aday
+2026-02-26 446 bildirim; 22 aday
+2026-02-27 664 bildirim; 23 aday
+2026-02-28 67 bildirim; 23 aday
+2026-03-01 23 bildirim; 23 aday
+2026-03-02 895 bildirim; 24 aday
+2026-03-03 408 bildirim; 26 aday
+2026-03-04 331 bildirim; 27 aday
+2026-03-05 382 bildirim; 30 aday
+2026-03-06 538 bildirim; 31 aday
+2026-03-07 34 bildirim; 31 aday
+2026-03-08 3 bildirim; 31 aday
+2026-03-09 437 bildirim; 34 aday
+2026-03-10 525 bildirim; 36 aday
+KAP hatası 2026-03-11 2026-03-11 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-03-11 2026-03-11 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-03-11 2026-03-11 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-03-11 2026-03-11 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-03-12 2026-03-12 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-03-12 2026-03-12 <HTTPError 429: 'Request Limit Exceeded'>
+2026-03-12 385 bildirim; 38 aday
+2026-03-13 316 bildirim; 40 aday
+2026-03-14 17 bildirim; 40 aday
+2026-03-15 1 bildirim; 40 aday
+2026-03-16 302 bildirim; 42 aday
+2026-03-17 238 bildirim; 48 aday
+2026-03-18 274 bildirim; 48 aday
+2026-03-19 120 bildirim; 48 aday
+2026-03-20 0 bildirim; 48 aday
+2026-03-21 1 bildirim; 48 aday
+2026-03-22 0 bildirim; 48 aday
+2026-03-23 290 bildirim; 48 aday
+2026-03-24 285 bildirim; 48 aday
+2026-03-25 309 bildirim; 50 aday
+2026-03-26 360 bildirim; 50 aday
+2026-03-27 405 bildirim; 52 aday
+2026-03-28 7 bildirim; 52 aday
+2026-03-29 1 bildirim; 52 aday
+2026-03-30 350 bildirim; 52 aday
+2026-03-31 404 bildirim; 53 aday
+2026-04-01 344 bildirim; 54 aday
+2026-04-02 284 bildirim; 54 aday
+2026-04-03 267 bildirim; 56 aday
+2026-04-04 8 bildirim; 56 aday
+2026-04-05 2 bildirim; 56 aday
+2026-04-06 223 bildirim; 56 aday
+2026-04-07 391 bildirim; 56 aday
+2026-04-08 267 bildirim; 56 aday
+2026-04-09 321 bildirim; 56 aday
+2026-04-10 259 bildirim; 56 aday
+2026-04-11 4 bildirim; 56 aday
+2026-04-12 2 bildirim; 57 aday
+2026-04-13 289 bildirim; 58 aday
+2026-04-14 224 bildirim; 58 aday
+2026-04-15 282 bildirim; 60 aday
+2026-04-16 285 bildirim; 60 aday
+2026-04-17 292 bildirim; 60 aday
+2026-04-18 6 bildirim; 60 aday
+2026-04-19 1 bildirim; 60 aday
+2026-04-20 311 bildirim; 62 aday
+2026-04-21 303 bildirim; 63 aday
+2026-04-22 343 bildirim; 64 aday
+2026-04-23 38 bildirim; 64 aday
+2026-04-24 256 bildirim; 65 aday
+2026-04-25 1 bildirim; 65 aday
+2026-04-26 5 bildirim; 65 aday
+2026-04-27 377 bildirim; 65 aday
+2026-04-28 392 bildirim; 65 aday
+2026-04-29 488 bildirim; 69 aday
+2026-04-30 752 bildirim; 71 aday
+2026-05-01 16 bildirim; 71 aday
+2026-05-02 3 bildirim; 71 aday
+2026-05-03 4 bildirim; 71 aday
+2026-05-04 324 bildirim; 73 aday
+2026-05-05 340 bildirim; 74 aday
+2026-05-06 290 bildirim; 76 aday
+2026-05-07 413 bildirim; 80 aday
+2026-05-08 561 bildirim; 82 aday
+2026-05-09 37 bildirim; 83 aday
+2026-05-10 17 bildirim; 83 aday
+2026-05-11 945 bildirim; 93 aday
+2026-05-12 380 bildirim; 95 aday
+2026-05-13 435 bildirim; 99 aday
+2026-05-14 335 bildirim; 101 aday
+2026-05-15 431 bildirim; 102 aday
+2026-05-16 6 bildirim; 102 aday
+2026-05-17 2 bildirim; 102 aday
+2026-05-18 331 bildirim; 105 aday
+2026-05-19 6 bildirim; 105 aday
+2026-05-20 310 bildirim; 106 aday
+2026-05-21 769 bildirim; 107 aday
+2026-05-22 413 bildirim; 107 aday
+2026-05-23 13 bildirim; 107 aday
+2026-05-24 4 bildirim; 108 aday
+2026-05-25 171 bildirim; 109 aday
+2026-05-26 100 bildirim; 109 aday
+2026-05-27 4 bildirim; 109 aday
+2026-05-28 4 bildirim; 109 aday
+2026-05-29 4 bildirim; 109 aday
+2026-05-30 2 bildirim; 109 aday
+2026-05-31 1 bildirim; 109 aday
+2026-06-01 273 bildirim; 109 aday
+2026-06-02 210 bildirim; 110 aday
+2026-06-03 298 bildirim; 110 aday
+2026-06-04 292 bildirim; 112 aday
+2026-06-05 273 bildirim; 112 aday
+2026-06-06 4 bildirim; 112 aday
+2026-06-07 4 bildirim; 112 aday
+2026-06-08 279 bildirim; 112 aday
+2026-06-09 331 bildirim; 112 aday
+2026-06-10 273 bildirim; 115 aday
+2026-06-11 308 bildirim; 116 aday
+2026-06-12 307 bildirim; 116 aday
+2026-06-13 5 bildirim; 116 aday
+2026-06-14 0 bildirim; 116 aday
+2026-06-15 270 bildirim; 117 aday
+2026-06-16 275 bildirim; 119 aday
+2026-06-17 267 bildirim; 119 aday
+2026-06-18 293 bildirim; 119 aday
+2026-06-19 233 bildirim; 119 aday
+KAP hatası 2026-06-20 2026-06-20 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-06-20 2026-06-20 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-06-20 2026-06-20 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-06-20 2026-06-20 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-06-21 2026-06-21 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-06-21 2026-06-21 <HTTPError 429: 'Request Limit Exceeded'>
+2026-06-21 4 bildirim; 119 aday
+2026-06-22 215 bildirim; 120 aday
+2026-06-23 225 bildirim; 120 aday
+2026-06-24 258 bildirim; 120 aday
+2026-06-25 259 bildirim; 120 aday
+2026-06-26 337 bildirim; 121 aday
+2026-06-27 1 bildirim; 121 aday
+2026-06-28 1 bildirim; 121 aday
+2026-06-29 305 bildirim; 121 aday
+2026-06-30 336 bildirim; 122 aday
+2026-07-01 274 bildirim; 122 aday
+2026-07-02 311 bildirim; 122 aday
+2026-07-03 284 bildirim; 123 aday
+2026-07-04 7 bildirim; 123 aday
+2026-07-05 6 bildirim; 123 aday
+2026-07-06 263 bildirim; 123 aday
+2026-07-07 247 bildirim; 123 aday
+2026-07-08 290 bildirim; 123 aday
+2026-07-09 262 bildirim; 123 aday
+2026-07-10 210 bildirim; 123 aday
+2026-07-11 7 bildirim; 123 aday
+2026-07-12 2 bildirim; 123 aday
+2026-07-13 220 bildirim; 123 aday
+2026-07-14 203 bildirim; 123 aday
+2026-07-15 8 bildirim; 123 aday
+2026-07-16 201 bildirim; 124 aday
+2026-07-17 290 bildirim; 124 aday
+2026-07-18 29 bildirim; 124 aday
+2026-07-19 3 bildirim; 124 aday
+2026-07-20 214 bildirim; 125 aday
+2026-07-21 208 bildirim; 125 aday
+2026-07-22 204 bildirim; 125 aday
+2026-07-23 208 bildirim; 125 aday
+2026-07-24 285 bildirim; 125 aday
+2026-07-25 15 bildirim; 125 aday
+2026-07-26 1 bildirim; 125 aday
+2026-07-27 314 bildirim; 125 aday
+2026-07-28 286 bildirim; 125 aday
+2026-07-29 367 bildirim; 127 aday
+2026-07-30 324 bildirim; 128 aday
+2026-07-31 374 bildirim; 128 aday
+2026-08-01 10 bildirim; 128 aday
+2026-08-02 2 bildirim; 128 aday
+2026-08-03 320 bildirim; 130 aday
+2026-08-04 247 bildirim; 131 aday
+2026-08-05 330 bildirim; 133 aday
+2026-08-06 392 bildirim; 135 aday
+2026-08-07 558 bildirim; 137 aday
+2026-08-08 11 bildirim; 137 aday
+2026-08-09 4 bildirim; 137 aday
+2026-08-10 787 bildirim; 142 aday
+2026-08-11 372 bildirim; 144 aday
+2026-08-12 250 bildirim; 146 aday
+2026-08-13 329 bildirim; 147 aday
+2026-08-14 433 bildirim; 150 aday
+2026-08-15 20 bildirim; 150 aday
+2026-08-16 3 bildirim; 150 aday
+2026-08-17 581 bildirim; 158 aday
+2026-08-18 458 bildirim; 161 aday
+2026-08-19 706 bildirim; 167 aday
+2026-08-20 291 bildirim; 168 aday
+2026-08-21 243 bildirim; 169 aday
+2026-08-22 3 bildirim; 169 aday
+2026-08-23 0 bildirim; 169 aday
+2026-08-24 233 bildirim; 171 aday
+2026-08-25 182 bildirim; 172 aday
+2026-08-26 165 bildirim; 172 aday
+2026-08-27 157 bildirim; 172 aday
+2026-08-28 204 bildirim; 174 aday
+2026-08-29 8 bildirim; 174 aday
+2026-08-30 4 bildirim; 174 aday
+2026-08-31 373 bildirim; 175 aday
+2026-09-01 299 bildirim; 175 aday
+2026-09-02 247 bildirim; 176 aday
+2026-09-03 318 bildirim; 177 aday
+2026-09-04 263 bildirim; 177 aday
+2026-09-05 2 bildirim; 177 aday
+2026-09-06 2 bildirim; 177 aday
+2026-09-07 218 bildirim; 177 aday
+2026-09-08 184 bildirim; 181 aday
+2026-09-09 216 bildirim; 187 aday
+2026-09-10 206 bildirim; 190 aday
+2026-09-11 233 bildirim; 190 aday
+2026-09-12 5 bildirim; 190 aday
+2026-09-13 6 bildirim; 190 aday
+2026-09-14 240 bildirim; 191 aday
+2026-09-15 334 bildirim; 193 aday
+2026-09-16 678 bildirim; 195 aday
+2026-09-17 356 bildirim; 195 aday
+2026-09-18 541 bildirim; 195 aday
+2026-09-19 4 bildirim; 195 aday
+2026-09-20 4 bildirim; 195 aday
+2026-09-21 552 bildirim; 195 aday
+2026-09-22 270 bildirim; 195 aday
+2026-09-23 297 bildirim; 195 aday
+2026-09-24 422 bildirim; 195 aday
+2026-09-25 288 bildirim; 195 aday
+2026-09-26 4 bildirim; 195 aday
+2026-09-27 1 bildirim; 195 aday
+2026-09-28 607 bildirim; 195 aday
+KAP hatası 2026-09-29 2026-09-29 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-09-29 2026-09-29 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-09-29 2026-09-29 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-09-29 2026-09-29 <HTTPError 429: 'Request Limit Exceeded'>
+KAP hatası 2026-09-30 2026-09-30 <HTTPError 429: 'Request Limit Exceeded'>
+2026-09-30 480 bildirim; 195 aday
+2026-10-01 310 bildirim; 195 aday
+2026-10-02 319 bildirim; 195 aday
+2026-10-03 3 bildirim; 195 aday
+2026-10-04 4 bildirim; 195 aday
+2026-10-05 344 bildirim; 196 aday
+2026-10-06 264 bildirim; 196 aday
+2026-10-07 389 bildirim; 196 aday
+2026-10-08 288 bildirim; 197 aday
+2026-10-09 247 bildirim; 197 aday
+2026-10-10 1 bildirim; 197 aday
+2026-10-11 3 bildirim; 197 aday
+2026-10-12 412 bildirim; 197 aday
+2026-10-13 304 bildirim; 197 aday
+2026-10-14 355 bildirim; 197 aday
+2026-10-15 243 bildirim; 197 aday
+2026-10-16 476 bildirim; 197 aday
+2026-10-17 4 bildirim; 197 aday
+2026-10-18 0 bildirim; 197 aday
+2026-10-19 522 bildirim; 197 aday
+2026-10-20 301 bildirim; 197 aday
+2026-10-21 456 bildirim; 197 aday
+2026-10-22 464 bildirim; 198 aday
+2026-10-23 755 bildirim; 198 aday
+2026-10-24 10 bildirim; 198 aday
+2026-10-25 1 bildirim; 198 aday
+2026-10-26 457 bildirim; 199 aday
+2026-10-27 588 bildirim; 203 aday
+2026-10-28 269 bildirim; 205 aday
+2026-10-29 5 bildirim; 205 aday
+2026-10-30 791 bildirim; 206 aday
+2026-10-31 15 bildirim; 206 aday
+2026-11-01 2 bildirim; 206 aday
+2026-11-02 565 bildirim; 208 aday
+2026-11-03 304 bildirim; 212 aday
+2026-11-04 326 bildirim; 213 aday
+2026-11-05 358 bildirim; 217 aday
+2026-11-06 596 bildirim; 220 aday
+2026-11-07 42 bildirim; 220 aday
+2026-11-08 14 bildirim; 220 aday
+2026-11-09 946 bildirim; 232 aday
+2026-11-10 346 bildirim; 235 aday
+2026-11-11 322 bildirim; 238 aday
+2026-11-12 232 bildirim; 240 aday
+2026-11-13 239 bildirim; 243 aday
+2026-11-14 10 bildirim; 243 aday
+2026-11-15 4 bildirim; 243 aday
+2026-11-16 217 bildirim; 246 aday
+2026-11-17 361 bildirim; 246 aday
+2026-11-18 467 bildirim; 248 aday
+2026-11-19 256 bildirim; 252 aday
+2026-11-20 364 bildirim; 255 aday
+2026-11-21 3 bildirim; 255 aday
+2026-11-22 2 bildirim; 255 aday
+2026-11-23 452 bildirim; 256 aday
+2026-11-24 271 bildirim; 256 aday
+2026-11-25 403 bildirim; 259 aday
+2026-11-26 199 bildirim; 259 aday
+2026-11-27 298 bildirim; 259 aday
+2026-11-28 5 bildirim; 259 aday
+2026-11-29 2 bildirim; 259 aday
+2026-11-30 369 bildirim; 259 aday
+2026-12-01 254 bildirim; 259 aday
+toplam 81763 bildirim, 259 sunum adayı, 250 kayıt eklendi; şirket: 101
   ALTNY 02.12.2025 12:57:42 Şirketimiz Yatırımcı Sunumunun Yayımlanması Hakkında
-  SASA 25.12.2025 11:55:30 Yatırımcı Sunumu Güncellemesi Hakkında
-  ECILC 24.12.2025 18:33:06 Genel Yatırımcı Sunumu ve Yatırımcı Webinarı
+  TNZTP 03.12.2025 20:40:35 2025 Yılı 3. Çeyrek Yatırımcı Sunumu
+  ORGE 04.12.2025 14:18:29 Analist Sunumu hakkında
+  GENIL 05.12.2025 17:43:48 2025 3. Çeyrek Yatırımcı Sunumu
+  AKSGY 08.12.2025 17:08:20 Yatırımcı Sunumu hk.
+  DOHOL 18.12.2025 14:32:09 Kurumsal Yatırımcı Günü Sunumu Hakkında
   KAREL 19.12.2025 18:20:24 Yatırımcı Sunumu Hk.
-  ISYAT 08.01.2026 18:40:57 01.01.2025 - 31.12.2025 dönemine ait Performans Sunum Raporu
-  FROTO 10.02.2026 01:10:04 Finansal Sonuç Bülteninin ve Sunumunun Şirket Web Sitesinde Yayınlanması
+  ECILC 24.12.2025 18:33:06 Genel Yatırımcı Sunumu ve Yatırımcı Webinarı
+  SASA 25.12.2025 11:55:30 Yatırımcı Sunumu Güncellemesi Hakkında
+  TSKB 03.02.2026 18:34:23 31 Aralık 2025 Finansal Sonuçları ve 2026 Beklentilerine İlişkin Sunum
   GARAN 04.02.2026 18:12:39 31 Aralık 2025 Finansal Sonuçlara İlişkin sunum hakkında
 
-  TSKB 03.02.2026 18:34:23 31 Aralık 2025 Finansal Sonuçları ve 2026 Beklentilerine İlişkin Sunum
-  DOAS 27.02.2026 20:53:13 Analist Bilgilendirme Sunumunun İnternet Sitemizde Yayımlanması
+  FROTO 10.02.2026 01:10:04 Finansal Sonuç Bülteninin ve Sunumunun Şirket Web Sitesinde Yayınlanması
+  GEDIK 17.02.2026 23:41:16 Şirketimiz Yatırımcı Sunumunun Yayımlanması ve Bilgilendirme Hakkında
+  LOGO 17.02.2026 21:54:28 2025 Yılı Yatırımcı Sunumu
+  ASTOR 17.02.2026 21:33:02 2024 Ç4 Yatırımcı Sunumu 
+  TATGD 18.02.2026 19:04:21 Şirketimiz Yatırımcı Sunumunun Yayımlanması Hakkında
+  RGYAS 25.02.2026 23:48:54 31.12.2025 Tarihli Yatırımcı Sunumu ve Finansal Sonuçlar Bilgilendirme Bülteni
+  INVEO 25.02.2026 09:57:50 Şirketimiz Yatırımcı Sunumunun Yayımlanması ve Bilgilendirme Hakkında
   BRSAN 26.02.2026 22:42:30 2025 Yılı Yatırımcı Sunumu, Finansal Sonuç Duyurusu ve 2026 Yılı Beklentileri
   OBASE 26.02.2026 21:07:58 Obase 31 Aralık 2025 İtibarıyla Yatırımcı Sunumu
   GWIND 26.02.2026 19:36:49 2025 Yılsonu Bilgilendirme Sunumu
   EBEBK 26.02.2026 15:00:59 Analist Toplantısı Sunumu
-  RGYAS 25.02.2026 23:48:54 31.12.2025 Tarihli Yatırımcı Sunumu ve Finansal Sonuçlar Bilgilendirme Bülteni
-  INVEO 25.02.2026 09:57:50 Şirketimiz Yatırımcı Sunumunun Yayımlanması ve Bilgilendirme Hakkında
-  KARSN 13.03.2026 21:24:26 ANALİST TOPLANTISI SUNUMU
-  HATSN 13.03.2026 19:08:14 01.01.2025-31.12.2025 Dönemi Yatırımcı Sunumu Hakkında
+  DOAS 27.02.2026 20:53:13 Analist Bilgilendirme Sunumunun İnternet Sitemizde Yayımlanması
+  BIGCH 02.03.2026 16:13:50 2025 Yılı Finansal Sonuçlarına İlişkin Analist Sunumu -  Geleceğe Yönelik Değerlendirmeler
+  KOTON 03.03.2026 22:53:38 4Ç 2025 Finansal Sonuçlar Sunumu
+  KOCMT 03.03.2026 18:28:59 2025 Yılı Yatırımcı Sunumu
+  PGSUS 04.03.2026 21:08:06 2025 4.Çeyrek Sunumu ve 31 Aralık 2025 Avro UFRS Konsolide Finansal Rapor
+  AKSEN 05.03.2026 19:33:01 2025 Yılsonu Konsolide Finansal Sonuçlara İlişkin Sunum Hakkında
+  GLCVY 05.03.2026 09:26:05 2025 Yıl Sonu Finansal Sonuçlarına İlişkin Yatırımcı Sunumu hk.
+
+  MGROS 05.03.2026 01:15:22 2025 yılı bilgilendirme sunumu ve bilgilendirme notu hk.
+  MAKTK 06.03.2026 19:47:54 Yatırımcı Sunumu 31.12.2025
+  RUZYE 09.03.2026 23:57:38 Ruzy Madencilik 2025 Yılı Yatırımcı Sunumu
+  UNLU 09.03.2026 19:58:37 31.12.2025 Yatırımcı Sunumu
+  AVPGY 09.03.2026 10:19:42 31.12.2025 Yatırımcı Sunumu ve Geleceğe Yönelik Beklentiler
+  ALVES 10.03.2026 16:54:26 2025 Yıl Sonu Yatırımcı Sunumu
+  KRONT 10.03.2026 00:00:13 2025 Yıl Sonu Yatırımcı Sunumu
   ENTRA 12.03.2026 23:12:25 2025 Yıl Sonu Finansal Sonuçlar Sunumu 
   KMPUR 12.03.2026 15:19:02 2025 Yılı Yatırımcı Sunumu
-  KRVGD 11.03.2026 18:32:35 1 Ocak 2025 - 31 Aralık 2025 Yatırımcı Sunumu
-  DAGI 11.03.2026 18:25:37 2025 Yılı Yatırımcı Sunumu
-  BIMAS 11.03.2026 01:09:00 2025 Yılı Yatırımcı Sunumu
-  BRKVY 27.03.2026 18:06:06 2025 Yıl Sonu Finansal Sonuçlarına İlişkin Yatırımcı Sunumu
-  BIOEN 27.03.2026 09:48:12 2025 Yılı Yatırımcı Sunumu 
-  GRSEL 25.03.2026 10:16:04 2025 Yılı Faaliyet sonuçlarına ilişkin yatırımcı sunumumuz-ingilizce 
-  GRSEL 25.03.2026 10:12:14 2025 Yılı Faaliyet sonuçlarına ilişkin yatırımcı sunumumuz 
-  BARMA 13.04.2026 14:40:21 Analist Toplantısı Sunumu Hakkında
-  GUBRF 12.04.2026 23:21:20 2025 Yatırımcı Sunumu
-  TSKB 29.04.2026 19:23:38 31 Mart 2026 Finansal Sonuçlarına İlişkin Sunum
-  GARAN 29.04.2026 18:24:21 29 Nisan 2026 Finansal Sonuçlara İlişkin sunum hakkında
-  GLCVY 29.04.2026 09:15:38 2026 1. Çeyrek Finansal Sonuçlarına İlişkin Yatırımcı Sunumu hk.
-
-  LILAK 29.04.2026 08:46:02 1Ç 2026 Dönemi Finansal Sonuçlar Sunumu
-  CWENE 24.04.2026 11:20:56 2026 Yılı 1.Çeyrek Yatırımcı Sunumu Hk.
-  CWENE 22.04.2026 20:12:47 2026 Yılı 1.Çeyrek Yatırımcı Sunumu Hk.
-  AKHAN 14.05.2026 18:01:22 1.Çeyrek 2026 Yatırımcı Sunumu Hakkında
+  KARSN 13.03.2026 21:24:26 ANALİST TOPLANTISI SUNUMU
+  HATSN 13.03.2026 19:08:14 01.01.2025-31.12.2025 Dönemi Yatırımcı Sunumu Hakkında
