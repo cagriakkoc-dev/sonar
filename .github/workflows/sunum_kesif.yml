@@ -1,0 +1,22 @@
+name: Sunum sayfası keşfi (araç)
+on:
+  push:
+    branches: [main]
+    paths: ['bekci/istek/sunum_kesif.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  kesif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: bekci
+      - run: python3 -u bekci/sunum_kesif.py bekci/istek/sunum_kesif.json 2>&1 | tee /tmp/kesif.log
+      - run: |
+          git config user.name "Sonar Bekci"; git config user.email "bekci@users.noreply.github.com"
+          for n in 1 2 3; do git fetch -q origin main && git reset -q --hard origin/main; cp /tmp/kesif.log bekci/istek/sunum_kesif.log; git add bekci/istek/sunum_kesif.log; git commit -q -m "Sunum keşfi kaydı [skip render]" || break; git push -q origin HEAD:main && break; sleep 4; done
