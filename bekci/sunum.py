@@ -30,7 +30,7 @@ SITELER = {
     "THYAO": {"url": "https://investor.turkishairlines.com/tr/mali-ve-operasyonel-veriler/sunumlar", "desen": r"/documents/[^\"'<>]+\.pdf"},
     "SAHOL": {"url": "https://yatirimciiliskileri.sabanci.com/tr/finansal-raporlar-ve-yayinlar/sunumlar-liste/Yatirimci-Sunumlari/40/0/0",
               "ek": ["https://yatirimciiliskileri.sabanci.com/tr/finansal-raporlar-ve-yayinlar/sunumlar-liste/Finansal-Sonuclar-Sunumlari/39/0/0"],
-              "desen": r"/images/pdf/[^\"'<>]+\.pdf", "aylik": True, "not": "Sabancı Holding strateji sunumunu her ay günceller."},
+              "desen": r"/images/pdf/[^\"'<>]*(?:sunum|presentation)[^\"'<>]*\.pdf", "aylik": True, "not": "Sabancı Holding strateji sunumunu her ay günceller."},
     "HALKB": {"url": "https://www.halkbank.com.tr/tr/yatirimci-iliskileri/finansal-bilgiler/finansal-bilgiler/mali-yapi-sunumlari",
               "desen": r"/mali-yapi-sunumlari/[^\"'<>]+\.pdf"},
     "YKBNK": {"url": "https://www.yapikrediinvestorrelations.com/tr/finansal-bilgiler/finansal-bilgiler-raporlari-yil-dokuman-liste/Finansal-Sonuclara-Iliskin-Sunumlar/274/0/0",
@@ -41,11 +41,11 @@ SITELER = {
     "PETKM": {"url": "https://www.petkim.com.tr/yatirimci-sunumlari", "desen": r"[^\"'<>]*(?:yatirimci-sunumu|presentation)[^\"'<>]*\.pdf"},
     "ARCLK": {"url": "https://www.arcelikglobal.com/tr/sirket/raporlar-ve-sunumlar/finansal-sonuc-sunumlari/", "desen": r"/media/[a-z0-9]+/[^\"'<>]*presentation[^\"'<>]*\.pdf"},
     "TAVHL": {"url": "https://ir.tav.aero/tr-TR", "ek": ["https://ir.tav.aero/"], "desen": r"/uploads/documents/Documents\d+_?\.pdf",
-              "haric": r"^(?!.*(?:sunum|presentation)).*$"},
+              "haric": r"^(?!.*(?:sunum|presentation)).*$", "yilsiz": True},
     "TTKOM": {"url": "https://www.ttyatirimciiliskileri.com.tr/tr-tr/mali-operasyonel-veriler/sayfalar/yatirimci-sunumlari", "desen": r"/media/[a-z0-9]+/[^\"'<>]*sunum[^\"'<>]*\.pdf"},
     "AEFES": {"url": "https://www.anadoluefes.com/tablo/305/yatirimci-iliskileri/sunumlar", "desen": r"/Upload/Docs/20\d\d/[^\"'<>]+\.pdf", "haric": r"Genel Kurul"},
 }
-GENEL = re.compile(r"^(pdf|indir|download|tıklayınız|görüntüle|)$", re.I)
+GENEL = re.compile(r"^(pdf|indir|pdf indir|download|tıklayınız|görüntüle|detay|incele|)$", re.I)
 
 
 GEVSEK_SSL = {"www.fordotosan.com.tr"}  # sunucu ara sertifikayı göndermiyor (tarayıcı tamamlıyor, Python tamamlayamıyor); yalnız açık sayfa okunur
@@ -106,7 +106,7 @@ def oku(t, cfg):
         for u in [cfg["url"]] + cfg.get("ek", []): L += html_bul(u, cfg["desen"])
     if cfg.get("haric"): L = [x for x in L if not re.search(cfg["haric"], x["t"], re.I)]
     for x in L:
-        if not re.search(r"20\d\d", x["t"]):
+        if not cfg.get("yilsiz") and not re.search(r"20\d\d", x["t"]):
             y = re.findall(r"20\d\d", dosya_adi(x["u"])) or re.findall(r"/(20\d\d)/", x["u"])
             if y: x["t"] = (x["t"] + " " + y[-1]).strip()
         if not x["t"]: x["t"] = dosya_adi(x["u"])
