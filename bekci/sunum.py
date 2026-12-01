@@ -192,7 +192,7 @@ def yaz(D):
 # sunumlar.json'a eklenir (kaynak "KAP"; bağlantı KAP bildirimi). bekci.py yeni bildirimlerde kap_isle() çağırır;
 # geçmiş için bekci/sunum_kap_geri.py (son 12 ay).
 KAP_SUNUM = re.compile(r"sunum|presentation", re.I)
-KAP_DISLA = re.compile(r"genel kurul|bilgilendirme dokümanı.*genel|izahname|sermaye piyasası aracı not", re.I)
+KAP_DISLA = re.compile(r"genel kurul|bilgilendirme dokümanı.*genel|izahname|sermaye piyasası aracı not|tedarikçi|performans sunum raporu|fon .*sunum", re.I)
 
 
 def kap_sunum_mu(d):
