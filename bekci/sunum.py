@@ -1,4 +1,4 @@
-"""Şirket web sitelerinde yatırımcı sunumu takibi (deneme: TUPRS, ANHYT, AVPGY, FROTO, ISMEN, AKSA).
+"""Şirket web sitelerinde yatırımcı sunumu takibi (TUPRS, ANHYT, AVPGY, FROTO, ISMEN, AKSA + 1 Ara 2026: BIST 30'dan 11 şirket).
 
 bekci.py her çalışmada tara() çağırır. Şirket başına sayfa en çok 6 saatte bir okunur; "aylik" şirketlerde
 (sunumu her ayın başında yayımlayanlar) ayın 1–3'ünde 30 dakikada bir. Sayfadaki sunum bağlantıları önceki
@@ -26,6 +26,24 @@ SITELER = {
     "AKSA": {"url": "https://www.aksa.com/yatirimci-iliskileri/finansal-tablolar-ve-raporlar/yatirimci-sunumlari",
              "ek": ["https://www.aksa.com/yatirimci-iliskileri/finansal-tablolar-ve-raporlar/finansal-sonuclar-sunumu"],
              "desen": r"https://asset\.aksa\.com/media-data/docs/[^\"'<>]+\.pdf", "on": "Yatırımcı sunumu"},
+    # BIST 30 (1 Ara 2026; bekci/sunum_kesif.py ile bulunan, KAP'ta sunum yayımlamayan şirketler)
+    "THYAO": {"url": "https://investor.turkishairlines.com/tr/mali-ve-operasyonel-veriler/sunumlar", "desen": r"/documents/[^\"'<>]+\.pdf"},
+    "SAHOL": {"url": "https://yatirimciiliskileri.sabanci.com/tr/finansal-raporlar-ve-yayinlar/sunumlar-liste/Yatirimci-Sunumlari/40/0/0",
+              "ek": ["https://yatirimciiliskileri.sabanci.com/tr/finansal-raporlar-ve-yayinlar/sunumlar-liste/Finansal-Sonuclar-Sunumlari/39/0/0"],
+              "desen": r"/images/pdf/[^\"'<>]+\.pdf", "aylik": True, "not": "Sabancı Holding strateji sunumunu her ay günceller."},
+    "HALKB": {"url": "https://www.halkbank.com.tr/tr/yatirimci-iliskileri/finansal-bilgiler/finansal-bilgiler/mali-yapi-sunumlari",
+              "desen": r"/mali-yapi-sunumlari/[^\"'<>]+\.pdf"},
+    "YKBNK": {"url": "https://www.yapikrediinvestorrelations.com/tr/finansal-bilgiler/finansal-bilgiler-raporlari-yil-dokuman-liste/Finansal-Sonuclara-Iliskin-Sunumlar/274/0/0",
+              "ek": ["https://www.yapikrediinvestorrelations.com/tr/finansal-bilgiler/finansal-bilgiler-raporlari-yil-dokuman-liste/Yatirimci-Sunumlari/553/0/0"],
+              "desen": r"/images/pdf/sunumlar/20\d\d/[^\"'<>]+\.pdf"},
+    "CCOLA": {"url": "https://www.cci.com.tr/yatirimci-iliskileri/finansal-veriler-ve-sunumlar", "desen": r"/yatirimci-iliskileri/yatirimci-sunumu/[^\"'<>]+\.pdf"},
+    "ENKAI": {"url": "https://www.enka.com/investor-relations/annual-reports/", "desen": r"/wp-content/uploads/\d{4}/\d{2}/ENKA_PRESENTATION[^\"'<>]*\.pdf"},
+    "PETKM": {"url": "https://www.petkim.com.tr/yatirimci-sunumlari", "desen": r"[^\"'<>]*(?:yatirimci-sunumu|presentation)[^\"'<>]*\.pdf"},
+    "ARCLK": {"url": "https://www.arcelikglobal.com/tr/sirket/raporlar-ve-sunumlar/finansal-sonuc-sunumlari/", "desen": r"/media/[a-z0-9]+/[^\"'<>]*presentation[^\"'<>]*\.pdf"},
+    "TAVHL": {"url": "https://ir.tav.aero/tr-TR", "ek": ["https://ir.tav.aero/"], "desen": r"/uploads/documents/Documents\d+_?\.pdf",
+              "haric": r"^(?!.*(?:sunum|presentation)).*$"},
+    "TTKOM": {"url": "https://www.ttyatirimciiliskileri.com.tr/tr-tr/mali-operasyonel-veriler/sayfalar/yatirimci-sunumlari", "desen": r"/media/[a-z0-9]+/[^\"'<>]*sunum[^\"'<>]*\.pdf"},
+    "AEFES": {"url": "https://www.anadoluefes.com/tablo/305/yatirimci-iliskileri/sunumlar", "desen": r"/Upload/Docs/20\d\d/[^\"'<>]+\.pdf", "haric": r"Genel Kurul"},
 }
 GENEL = re.compile(r"^(pdf|indir|download|tıklayınız|görüntüle|)$", re.I)
 
@@ -137,7 +155,7 @@ def tara(kuru=False, zorla=False):
     msj = []
     for t, cfg in SITELER.items():
         e = D.setdefault(t, {})
-        e["sayfa"] = cfg["url"]
+        e["sayfa"] = cfg["url"]; e.pop("kaynak", None)
         if cfg.get("not"): e["not"] = cfg["not"]
         else: e.pop("not", None)
         son = e.get("kontrol")
