@@ -30,7 +30,8 @@ def linkler(base, h):
     return out
 
 
-for t, kok in KOK.items():
+for t, kokler in KOK.items():
+  for kok in (kokler if isinstance(kokler, list) else [kokler]):
     print(f"=== {t} {kok}")
     u0, h0 = al(kok)
     if h0.startswith("HATA"):
