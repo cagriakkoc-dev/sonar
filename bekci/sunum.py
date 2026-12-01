@@ -36,7 +36,7 @@ SITELER = {
     "YKBNK": {"url": "https://www.yapikrediinvestorrelations.com/tr/finansal-bilgiler/finansal-bilgiler-raporlari-yil-dokuman-liste/Finansal-Sonuclara-Iliskin-Sunumlar/274/0/0",
               "ek": ["https://www.yapikrediinvestorrelations.com/tr/finansal-bilgiler/finansal-bilgiler-raporlari-yil-dokuman-liste/Yatirimci-Sunumlari/553/0/0"],
               "desen": r"/images/pdf/sunumlar/20\d\d/[^\"'<>]+\.pdf"},
-    "CCOLA": {"url": "https://www.cci.com.tr/yatirimci-iliskileri/finansal-veriler-ve-sunumlar", "desen": r"/yatirimci-iliskileri/yatirimci-sunumu/[^\"'<>]+\.pdf"},
+    "CCOLA": {"url": "https://www.cci.com.tr/yatirimci-iliskileri/finansal-veriler-ve-sunumlar", "desen": r"/yatirimci-iliskileri/yatirimci-sunumu/[^\"'<>]+\.pdf", "ad": "dosya"},
     "ENKAI": {"url": "https://www.enka.com/investor-relations/annual-reports/", "desen": r"/wp-content/uploads/\d{4}/\d{2}/ENKA_PRESENTATION[^\"'<>]*\.pdf"},
     "PETKM": {"url": "https://www.petkim.com.tr/yatirimci-sunumlari", "desen": r"[^\"'<>]*(?:yatirimci-sunumu|presentation)[^\"'<>]*\.pdf"},
     "ARCLK": {"url": "https://www.arcelikglobal.com/tr/sirket/raporlar-ve-sunumlar/finansal-sonuc-sunumlari/", "desen": r"/media/[a-z0-9]+/[^\"'<>]*presentation[^\"'<>]*\.pdf"},
@@ -105,6 +105,8 @@ def oku(t, cfg):
         L = []
         for u in [cfg["url"]] + cfg.get("ek", []): L += html_bul(u, cfg["desen"])
     if cfg.get("haric"): L = [x for x in L if not re.search(cfg["haric"], x["t"], re.I)]
+    if cfg.get("ad") == "dosya":
+        for x in L: x["t"] = dosya_adi(x["u"])
     for x in L:
         if not cfg.get("yilsiz") and not re.search(r"20\d\d", x["t"]):
             y = re.findall(r"20\d\d", dosya_adi(x["u"])) or re.findall(r"/(20\d\d)/", x["u"])
