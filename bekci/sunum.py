@@ -177,10 +177,58 @@ def tara(kuru=False, zorla=False):
         if satir: open(ISTEK, "w").write("# HİSSE|url|başlık (bekçi indirip kuyruğa ekler, satırı siler)\n")
     if kuru:
         print(json.dumps(D, ensure_ascii=False, indent=1)[:6000]); return []
+    yaz(D)
+    return msj
+
+
+def yaz(D):
     json.dump(D, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     vd = os.path.join(B, "..", "public", "veri"); os.makedirs(vd, exist_ok=True)   # sitenin okuduğu kopya (gorulen listesi olmadan)
     json.dump({t: {k: v for k, v in e.items() if k != "gorulen"} for t, e in D.items()}, open(os.path.join(vd, "sunumlar.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    return msj
+
+
+# ---------- KAP'ta yayımlanan sunumlar (tüm şirketler; 1 Ara 2026) ----------
+# Şirket sitesi takibi (SITELER) olmayan her şirket için KAP bildiriminin başlığında/özetinde "sunum" geçen kayıtlar
+# sunumlar.json'a eklenir (kaynak "KAP"; bağlantı KAP bildirimi). bekci.py yeni bildirimlerde kap_isle() çağırır;
+# geçmiş için bekci/sunum_kap_geri.py (son 12 ay).
+KAP_SUNUM = re.compile(r"sunum|presentation", re.I)
+KAP_DISLA = re.compile(r"genel kurul|bilgilendirme dokümanı.*genel|izahname|sermaye piyasası aracı not", re.I)
+
+
+def kap_sunum_mu(d):
+    m = " ".join(str(d.get(k) or "") for k in ("title", "subject", "summary"))
+    return bool(KAP_SUNUM.search(m)) and not KAP_DISLA.search(m) and d.get("disclosureClass") != "FR"
+
+
+def _kap_tarih(s):
+    """KAP publishDate ('01.12.2026 18:22:10', '01.12.26 18:22' vb.) → ISO."""
+    m = re.match(r"(\d{2})\.(\d{2})\.(\d{2,4})(?:\s+(\d{2}):(\d{2}))?", s or "")
+    if not m: return None
+    y = m.group(3); y = ("20" + y) if len(y) == 2 else y
+    return f"{y}-{m.group(2)}-{m.group(1)}T{m.group(4) or '00'}:{m.group(5) or '00'}Z"
+
+
+def kap_ekle(D, t, d):
+    """Tek KAP bildirimini D'ye ekler; eklendiyse True."""
+    if t in SITELER or not kap_sunum_mu(d): return False
+    e = D.setdefault(t, {"liste": []})
+    u = f"https://www.kap.org.tr/tr/Bildirim/{d['disclosureIndex']}"
+    if any(x.get("u") == u for x in e.get("liste", [])): return False
+    baslik = re.sub(r"\s+", " ", (d.get("summary") or d.get("subject") or d.get("title") or "Yatırımcı sunumu")).strip()
+    x = {"t": baslik[:140], "u": u, "kap": int(d["disclosureIndex"])}
+    g = _kap_tarih(d.get("publishDate"))
+    if g: x["g"] = g
+    e["liste"] = sorted(e.get("liste", []) + [x], key=lambda y: -(y.get("kap") or 0))[:12]
+    e["kaynak"] = "KAP"; e["not"] = "Şirketin KAP'ta yayımladığı sunumlar (yatırımcı sunumu, analist toplantısı vb.)."
+    return True
+
+
+def kap_isle(bildirimler):
+    """[(hisse, kap kaydı), ...] → sunumlar.json'a ekler, eklenen sayısını döndürür."""
+    D = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
+    n = sum(kap_ekle(D, t, d) for t, d in bildirimler)
+    if n: yaz(D)
+    return n
 
 
 if __name__ == "__main__":

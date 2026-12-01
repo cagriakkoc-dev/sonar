@@ -1,0 +1,41 @@
+name: KAP sunumları (geçmiş tarama)
+# bekci/sunum_kap_geri.py: son 12 ayın KAP bildirimlerinde "sunum" geçenleri bekci/sunumlar.json'a ekler (şirket sitesi takibi olmayan şirketler).
+# Tetik: bekci/istek/sunum_kap_tetik dosyası değişince ya da elle.
+on:
+  push:
+    branches: [main]
+    paths: ['bekci/istek/sunum_kap_tetik']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sunum-kap
+  cancel-in-progress: false
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            bekci
+            public/sirket
+            public/veri
+      - name: Tara
+        run: python3 -u bekci/sunum_kap_geri.py 365 2>&1 | tee bekci/istek/sunum_kap_son.log
+      - name: Kaydet
+        run: |
+          git config user.name "Sonar Bekçi"; git config user.email "bekci@users.noreply.github.com"
+          mkdir -p /tmp/sk && cp bekci/sunumlar.json /tmp/sk/a.json && cp public/veri/sunumlar.json /tmp/sk/b.json && cp bekci/istek/sunum_kap_son.log /tmp/sk/
+          for n in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/sk/a.json bekci/sunumlar.json; cp /tmp/sk/b.json public/veri/sunumlar.json; cp /tmp/sk/sunum_kap_son.log bekci/istek/
+            git add bekci/sunumlar.json public/veri/sunumlar.json bekci/istek/sunum_kap_son.log
+            git diff --cached --quiet && { echo "değişiklik yok"; break; }
+            git commit -q -m "KAP sunumları: geçmiş tarama"
+            git push -q origin HEAD:main && break
+            sleep 5
+          done

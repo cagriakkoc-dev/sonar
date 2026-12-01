@@ -357,6 +357,14 @@ def main():
                 kuyruk.append({"id": d["disclosureIndex"], "hisse": t, "tur": etiket, "ozet": d.get("summary") or d.get("subject"),
                                "tarih": d.get("publishDate"), "yil": d.get("year"), "donem": d.get("ruleType"), "durum": "bekliyor", "dosyalar": dosyalar})
             mesajlar.append(f"{t} · {etiket}{donem}\n{d.get('summary') or d.get('subject')}\n{d.get('publishDate','')}\nhttps://www.kap.org.tr/tr/Bildirim/{d['disclosureIndex']}")
+    # KAP'ta yayımlanan yatırımcı sunumları → sunumlar.json (şirket sitesi takibi olmayan tüm şirketler)
+    if not ilk:
+        try:
+            import sunum
+            _n = sunum.kap_isle(list(yeni) + list(yeni_ek))
+            if _n: print("KAP sunumu eklendi:", _n)
+        except Exception as e:
+            print("KAP sunum hatası:", repr(e)[:150])
     # SonarBIST (gölge mod): yeni KAP bildirimlerini puanlar, taslağı Telegram'a yollar (bekci/sonarbist.py)
     if not ilk:
         try:
