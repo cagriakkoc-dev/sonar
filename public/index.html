@@ -1348,18 +1348,34 @@ function renderLines(c,key){const L=c.lines[key];const AY=["Oca","Şub","Mar","N
   else lineChart($('#mixchart'),names.map((n,i)=>({name:n,color:pal[i%pal.length],v:ps.map(p=>O.find(o=>o.p===p)?.g[n]??null)})),{labels:ps.map(LS),fmt:fm,height:200,ps,freq:L.freq});
   $('#mixleg').innerHTML=names.map((g,gi)=>`<span><i class="sw" style="background:${pal[gi%pal.length]}"></i>${esc(g)}</span>`).join('');
   {const lo=[...O].reverse().find(o=>o.src)||L;$('#mixnote').innerHTML=esc(L.note||'')+(srcOf(lo)?` <span style="white-space:nowrap">Son dönem kaynağı: ${srcLink(lo)}</span>`:'')}}
+/* kırılım panelinde gelir olmayan ölçüler (üretim payı, adet, hacim, yolcu…): başlık ve not; null → gelir/kâr ölçüsü */
+const MIXT={product_yield:['Ürün verimleri (üretim payı)','Tüpraş ürün bazında gelir açıklamıyor. Oranlar, rafinerinin ürettiği toplam ürün içindeki payı gösterir (ton bazında). Kaynak: Tüpraş yatırımcı sunumu, ürün verimleri sayfası.'],
+ product_units:['Satış adetleri (ürün payı)','Oranlar satış adedi payıdır, gelir payı değildir; ürünlerin birim fiyatları farklı olduğundan gelir dağılımı farklıdır.'],
+ units_model:['Satış adetleri (model payı)','Oranlar satış adedi payıdır, gelir payı değildir; modellerin birim fiyatları farklıdır.'],units_seg:['Satış adetleri (segment payı)','Oranlar satış adedi payıdır, gelir payı değildir; segmentlerin birim fiyatları farklıdır.'],
+ vol_cat:['Satış hacmi (kategori payı)','Ünite kasa bazında satış hacmi payıdır, gelir payı değildir.'],vol_country:['Satış hacmi (ülke)','Ünite kasa bazında satış hacmidir, gelir değildir.'],vol_seg:['Satış hacmi (Türkiye / uluslararası)','Ünite kasa bazında satış hacmidir, gelir değildir.'],
+ cargo_cty:['Kargo tonajı (ülke)','Ton bazında operasyonel veridir, gelir değildir.'],flt_cty:['Hizmet verilen uçuşlar (ülke)','Uçuş sayısıdır, gelir değildir.'],flt_tr:['Hizmet verilen uçuşlar (dış hat / iç hat)','Uçuş sayısıdır, gelir değildir.'],
+ pax_region:['Yolcu sayısı','Yolcu sayısıdır, gelir değildir.'],pax_airport:['Yolcu sayısı (havalimanı)','Yolcu sayısıdır, gelir değildir.'],ask_region:['Kapasite (AKK)','Arz edilen koltuk-km (kapasite) payıdır, gelir değildir.'],
+ fo_ihr_fiyat:['İhracat · araç başı değer','Türkiye ihracatında araç başına ortalama değerdir ($); şirket geliri değildir.'],occ:['Doluluk oranı','Operasyonel göstergedir, gelir değildir.']};
+const MIXPARA=new Set(['TRY','TL','mn TL','mn €','mn $','milyon $']);
+function mixOlcu(c,key){if(!key)return null;if(MIXT[key])return {t:MIXT[key][0],n:MIXT[key][1]};const L=c.lines?.[key];
+  const u=L?L.unit:(c.mix.find(m=>m.meas===key)||{}).u;if(!u||MIXPARA.has(u))return null;if(L&&L.cat==='k')return null;
+  return u==='adet'?{t:'Satış ve üretim adetleri',n:'Adet bazında operasyonel veridir, gelir değildir.'}:{t:'Operasyonel göstergeler',n:`Bu grafik gelir değil, operasyonel veridir (birim: ${u}).`}}
+function mixBaslik(c,OL){const h=$('#mixpanel .ph h2');if(h)h.textContent=OL?OL.t:'Gelir ve kâr kırılımı';const g=$('#mixpanel [aria-label="Kırılım türü"]');if(g)g.style.display=OL?'none':'';if(OL){const kg=$('#mixkg');if(kg)kg.style.display='none'}}
+function mixNot(OL){if(!OL)return;const n=$('#mixnote');if(n&&!n.querySelector('.mixol'))n.insertAdjacentHTML('afterbegin',`<b class="mixol">${esc(OL.n)}</b> `)}
 function renderMix(c){
   const sel=$('#mixsel');if(!sel)return;const have=new Set(c.mix.map(m=>m.meas));const LK=Object.keys(c.lines||{}).filter(k=>c.lines[k].cat!=='k'),LKK=Object.keys(c.lines||{}).filter(k=>c.lines[k].cat==='k');
   const ext=[...have].filter(m=>!MIXG.includes(m)&&!MIXK.includes(m)),mk=c.mixK||[];const cats={g:MIXG.filter(m=>have.has(m)).concat(ext.filter(m=>!mk.includes(m)),LK),k:MIXK.filter(m=>have.has(m)).concat(ext.filter(m=>mk.includes(m)),LKK)};
+  cats.g.sort((a,b)=>(mixOlcu(c,a)?1:0)-(mixOlcu(c,b)?1:0));
   if(!state.mixc)state.mixc={};let cat=state.mixc[c.t]||(cats.g.length?'g':'k');if(!cats[cat].length)cat=cat==='g'?'k':'g';state.mixc[c.t]=cat;
   if(!cats[cat].includes(state.mix[c.t]))state.mix[c.t]=cats[cat][0];
   document.querySelectorAll('[data-mixc]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mixc===cat);b.disabled=!cats[b.dataset.mixc].length;b.title=b.disabled&&b.dataset.mixc==='k'?'Şirket ürün veya bölüm bazında kâr açıklamıyor':'';b.onclick=()=>{state.mixc[c.t]=b.dataset.mixc;state.mix[c.t]=null;renderMix(c)}});
   sel.innerHTML=cats[cat].map(m=>`<option value="${m}">${esc(c.lines?.[m]?.label||c.mixL?.[m]||MIXL[m]||m)}</option>`).join('');sel.style.display=cats[cat].length>1?'':'none';
-  sel.value=state.mix[c.t];sel.onchange=()=>{state.mix[c.t]=sel.value;renderMix(c)};
-  if(c.lines?.[state.mix[c.t]]){const kg0=$('#mixkg');if(kg0)kg0.style.display='none';renderLines(c,state.mix[c.t]);return}
+  sel.value=state.mix[c.t];sel.onchange=()=>{state.mix[c.t]=sel.value;renderMix(c)};const OL=mixOlcu(c,state.mix[c.t]);mixBaslik(c,OL);
+  if(c.lines?.[state.mix[c.t]]){const kg0=$('#mixkg');if(kg0)kg0.style.display='none';renderLines(c,state.mix[c.t]);mixNot(OL);return}
   const rows=c.mix.filter(m=>m.meas===state.mix[c.t]).sort((a,b)=>a.p<b.p?-1:1);
   const KS=new Set(rows.map(r=>r.k)),both=KS.has('q')&&KS.has('y');if(!state.mixk)state.mixk={};const mkd=both?(state.mixk[c.t]||'q'):null;
   const kg=$('#mixkg');if(kg){kg.style.display=both?'':'none';kg.querySelectorAll('[data-mixk]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mixk===mkd);b.onclick=()=>{state.mixk[c.t]=b.dataset.mixk;renderMix(c)}})}
+  if(OL&&kg)kg.style.display='none';
   const byP={};rows.forEach(r=>{(byP[r.p]=byP[r.p]||[]).push(r)});
   if(mkd==='q'){const Y={};rows.filter(r=>r.k==='y').forEach(r=>Y[r.p]=r);Object.keys(Y).forEach(p=>{if(byP[p].some(r=>r.k==='q'))return;const m=+p.slice(5,7),pp=p.slice(0,4)+'-'+String(m-3).padStart(2,'0');
     if(m===3)byP[p].push({...Y[p],k:'q'});else if(Y[pp]){const g={};Object.keys(Y[p].g).forEach(n=>{if(Y[p].g[n]!=null&&Y[pp].g[n]!=null)g[n]=Y[p].g[n]-Y[pp].g[n]});byP[p].push({...Y[p],k:'q',g,der:1})}})}
@@ -1388,6 +1404,7 @@ function renderMix(c){
   const miss=c.periods.filter(p=>p>=ps[0]&&p<=ps[ps.length-1]&&!byP[p]);const kinds=new Set(ps.map(p=>pick(p).k));
   const calcN={calc_kar:'Gelir tablosundan hesaplandı: brüt kârın ne kadarı net faaliyet giderlerine gidiyor, ne kadarı esas faaliyet kârı olarak kalıyor (tek çeyrek). Şirket bölüm bazında kâr açıklamıyorsa kâr görünümü budur. ',calc_teknik:'Gelir tablosundan: hayat ve emeklilik teknik kârı ile teknik olmayan yatırım gelirleri (tek çeyrek). ',calc_gelir:'Gelir tablosundan: net kazanılmış prim ve yatırım gelirleri (tek çeyrek). ',rent:'Yatırımcı sunumlarından: AVM tutarları kira ve ortak alan gelirini birlikte içerir; Turizm üç otelin kira geliri toplamı; diğer ticari: dükkân ve ofis kiraları. 2024 sonu ve 2025 Ç1 AVM tutarları sunumdaki bölüm hasılatıdır. Kira kırılımı 2025 Ç2 sunumunda verilmedi. '}[state.mix[c.t]]||'';const calcN2=(c.mixNote||{})[state.mix[c.t]];
   $('#mixnote').innerHTML=esc((calcN2?calcN2+' ':calcN)+(mkd==='y'?'Birikimli: yılbaşından dönem sonuna kadar (Ç4 = yıllık). ':mkd==='q'?'Tek çeyrek'+(ps.some(p=>pick(p).der)?'; şirketin tek çeyrek tablosu olmayan dönemlerde birikimli tutarların farkı (TMS 29 dönemlerinde fiyat esasları farklı, yaklaşık). ':'. '):'')+(!mkd&&kinds.has('y')&&!kinds.has('q')?'Şirket bu kırılımı birikimli/yıllık açıklıyor. ':'')+(miss.length?`Şirketin bu kırılımı açıklamadığı dönemler: ${miss.map(QS).join(', ')}.`:'Tüm dönemler mevcut.')+(nR?' Eksi kalemler (indirimler, negatif marjlı ürünler vb.) sıfırın altında, pozitif toplamın yüzdesi olarak gösterilir.':' Paylar pozitif kalemlerin toplamına göre.')+' Tutarlar üzerine gelince görünür.'+(cat==='g'&&!cats.k.length?' Şirket ürün veya bölüm bazında kâr açıklamıyor; bu yüzden kâr görünümü yok.':''))+((()=>{const lr=ps.length?pick(ps[ps.length-1]):null;return srcOf(lr)?` Son dönem kaynağı: ${srcLink(lr)}`:''})());
+  mixNot(OL);
 }
 /* sektöre özgü gösterge kartı: eksenli ayrıntılı grafik (çubuk: tek çeyrek akışlar, aynı çeyrekler koyu; çizgi: oran ve dönem sonu) */
 function svgVX(el,cx,W){const m=el&&el.getScreenCTM&&el.getScreenCTM();if(m){const p=el.createSVGPoint();p.x=cx;p.y=0;return p.matrixTransform(m.inverse()).x}const r=el.getBoundingClientRect();return (cx-r.left)*W/r.width}
