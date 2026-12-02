@@ -11,3 +11,22 @@ services:
       - path: /*
         name: Cache-Control
         value: no-cache
+      # güvenlik başlıkları (geçiş 0. adım, 2 Ara 2026). Tam CSP (script kaynakları) yeni ön yüzle (2. adım) gelir.
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"

@@ -19,6 +19,7 @@ jobs:
           sparse-checkout: |
             bekci
             public/index.html
+            public/veri/s
           sparse-checkout-cone-mode: false
       - name: Denetle
         env:
