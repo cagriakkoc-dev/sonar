@@ -1,14 +1,14 @@
 {
- "zaman": "2026-11-30 20:24",
+ "zaman": "2026-12-02 03:17",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
-  "guncel": 581,
-  "bekleyen_kuyruk": 0,
-  "elle": 66,
+  "guncel": 582,
+  "bekleyen_kuyruk": 1,
+  "elle": 74,
   "sorun": {
    "elle": 1,
-   "rakam": 37
+   "rakam": 36
   }
  },
  "sorunlar": [
@@ -223,22 +223,16 @@
    "metin": "BASCM: son dönem 2026-06, beklenen 2026-09"
   },
   {
-   "k": "fin:BTCIM:2026-09",
-   "tur": "rakam",
-   "t": "BTCIM",
-   "metin": "BTCIM: son dönem 2026-06, beklenen 2026-09"
-  },
-  {
    "k": "fin:KUYAS:2026-09",
    "tur": "rakam",
    "t": "KUYAS",
    "metin": "KUYAS: son dönem 2026-06, beklenen 2026-09"
   },
   {
-   "k": "elle:66",
+   "k": "elle:74",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 66 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 74 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -6768,8 +6762,8 @@
   {
    "t": "BTCIM",
    "grp": "Çimento",
-   "son": "2026-06",
-   "oran": "2026-06",
+   "son": "2026-09",
+   "oran": "2026-09",
    "ozet": null,
    "gosterge": {
     "sayi": 0,
@@ -7042,7 +7036,7 @@
   }
  ],
  "yeni": [
-  "elle:66"
+  "elle:74"
  ],
  "hafta": "2026-49"
 }
