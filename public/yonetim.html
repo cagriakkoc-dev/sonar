@@ -43,14 +43,14 @@ a{color:var(--muted);font-size:13px}
 <script>
 (()=>{
 if(/\.html$/.test(location.pathname)){location.replace('/yonetim'+location.hash);return}
-const ITER=310000,PARCA=2,SALT=new TextEncoder().encode('sonar-yonetim-paneli-v1'),SK='sonar-yonetim-k';
+const ITER=310000,SALT=new TextEncoder().encode('sonar-yonetim-paneli-v1'),SK='sonar-yonetim-k';
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const $=s=>document.querySelector(s);
 async function derive(p){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:SALT,iterations:ITER,hash:'SHA-256'},k,256))}
 async function open_(raw){
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  const v=Date.now(),R=await Promise.all([...Array(PARCA).keys()].map(i=>fetch('/yonetim-'+i+'.bin?v='+v,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('dosya');return r.arrayBuffer()},()=>{throw new Error('dosya')})));
-  const b=new Uint8Array(R.reduce((n,x)=>n+x.byteLength,0));R.reduce((o,x)=>(b.set(new Uint8Array(x),o),o+x.byteLength),0);
+  const r=await fetch('/yonetim.bin?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('dosya');
+  const b=new Uint8Array(await r.arrayBuffer());
   const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
   const P=JSON.parse(new TextDecoder().decode(d));
   const inj=`<meta name="robots" content="noindex,nofollow"><script>window.__SP=${JSON.stringify({k:b64(raw),f:P.files,w:P.w||''}).replace(/</g,'\\u003c')};<\/script><script>(${hook.toString()})();<\/script>`;
