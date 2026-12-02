@@ -106,11 +106,14 @@ def up(s):
 
 
 def sirketler():
-    p = os.path.join(B, "..", "public", "index.html")
+    p = os.path.join(B, "..", "public", "index.html"); ps = os.path.join(B, "..", "public", "veri", "sirketler.json")
     try:
-        s = open(p, encoding="utf-8").read()
-        D = json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', s, re.S).group(1))
-        L = [(c["t"], c.get("name") or "") for c in D["companies"]]
+        if os.path.exists(ps):   # geçiş 1-2. adım (2 Ara 2026): şirket listesi ayrı dosyada; yoksa eski yol
+            L = [(c["t"], c.get("name") or "") for c in json.load(open(ps, encoding="utf-8"))["sirketler"]]
+        else:
+            s = open(p, encoding="utf-8").read()
+            D = json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', s, re.S).group(1))
+            L = [(c["t"], c.get("name") or "") for c in D["companies"]]
     except Exception as e:
         print("şirket listesi okunamadı:", repr(e)[:150]); L = []
     P = {}

@@ -1,5 +1,5 @@
 """Veri tazeliği denetimi (yol haritası bölüm 13, adım 2) · 9 Kas 2026.
-Açık sitenin verisini (public/index.html) ve bekçi kuyruğunu okur; her şirket ve veri akışı için
+Açık sitenin verisini (public/veri/s/, yoksa public/index.html) ve bekçi kuyruğunu okur; her şirket ve veri akışı için
 "son güncelleme / beklenen" karşılaştırması yapar → bekci/tazelik.json.
 Yeni çıkan bayat kalemler Telegram'a tek mesaj olarak gider; pazartesi haftalık rapor.
 Kullanım: python3 bekci/tazelik.py [--kuru]   (--kuru: Telegram yok, yalnız ekrana)
@@ -38,6 +38,10 @@ def beklenen(bugun):
 
 
 def veri():
+    # geçiş 1-2. adım (2 Ara 2026): şirket başına tam veri public/veri/s/<KOD>.json; yoksa eski yol (index.html'e gömülü hafif veri)
+    d = os.path.join(KOK, "public", "veri", "s")
+    if os.path.isdir(d) and os.listdir(d):
+        return {"companies": [json.load(open(os.path.join(d, f), encoding="utf-8")) for f in sorted(os.listdir(d)) if f.endswith(".json")]}
     h = open(os.path.join(KOK, "public", "index.html"), encoding="utf-8").read()
     m = re.search(r'<script type="application/json" id="data">(.*?)</script>', h, re.S)
     return json.loads(m.group(1))
