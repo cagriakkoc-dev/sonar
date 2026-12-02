@@ -36,6 +36,14 @@
 .sig0{color:var(--muted);font-size:13px;margin:4px 0 0}
 .signote{grid-column:1/-1;margin:2px 2px 0;color:var(--muted);font-size:12px}
 @media(max-width:760px){.sigp{grid-template-columns:1fr}.sigc{padding:14px}}
+.pftab{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line)}.pftab a{padding:8px 14px;font:600 14px var(--f-body);color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}.pftab a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}.pftab a:hover{color:var(--fg)}
+.pfhero{padding-block:36px 8px}.pfhero p{max-width:720px}
+.pff{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;align-items:end}.pfl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.pff input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);min-width:0}.pff .seg .chip{padding:8px 16px;font-size:13px}.pff .pfkay{padding:9px 16px;font-size:13px;background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+.tmtk.pfk{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:700px){.tmtk.pfk{grid-template-columns:repeat(2,minmax(0,1fr))}}.pfk .small{border:1px solid var(--line);border-radius:10px;padding:12px}.pfk .small .note{margin:4px 0 0}
+.pfuy{border-left:3px solid #d58a20;background:color-mix(in srgb,#d58a20 9%,var(--panel));padding:8px 12px;border-radius:8px;margin-top:10px;font-size:13px}.pfuy p{margin:4px 0}
+.pfr{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}.pfr.al{color:var(--up)}.pfr.sat{color:var(--down)}.pfr.t{color:#2f6fd6}.pfr.b{color:#7a67bd}
+tr.pfoto td{color:var(--muted)}tr.pfsold td{opacity:.75}.pfchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+svg.pfg{width:100%;height:auto;display:block}
 </style>
 <title>Sonar</title>
 <link rel="icon" href="/marka/favicon.svg" type="image/svg+xml">
@@ -663,7 +671,7 @@ COS.forEach(c=>{if(!c._lite)mixPrep(c)});
 const GYUK=new Set(),GBEK={};
 function grpYukle(g){if(!DATA.gf||!DATA.gf[g]||GYUK.has(g))return Promise.resolve();if(GBEK[g])return GBEK[g];
   GBEK[g]=fetch(DATA.gf[g]).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(M=>{Object.entries(M).forEach(([t,a])=>{const c=BY[t];if(!c)return;Object.assign(c,a);delete c._lite;delete c._sm;finPrep(c);mixPrep(c)});GYUK.add(g)}).catch(e=>{console.error('grup verisi alınamadı',g,e);delete GBEK[g];throw e});return GBEK[g]}
-function gerekGrup(v){if(!DATA.gf)return [];if(v==='TEMETTU')return [...new Set(tmtOku().map(x=>BY[x.t]?.grp).filter(g=>g&&DATA.gf[g]&&!GYUK.has(g)))];const G=new Set(),co=t=>{const c=BY[t];if(!c)return;G.add(c.grp);[c.peerOther,...(c.peers||[]).map(x=>x.co)].filter(Boolean).forEach(x=>BY[x]&&G.add(BY[x].grp))};
+function gerekGrup(v){if(!DATA.gf)return [];if(v==='TEMETTU')return [...new Set([...tmtOku(),...pfOku()].map(x=>BY[x.t]?.grp).filter(g=>g&&DATA.gf[g]&&!GYUK.has(g)))];const G=new Set(),co=t=>{const c=BY[t];if(!c)return;G.add(c.grp);[c.peerOther,...(c.peers||[]).map(x=>x.co)].filter(Boolean).forEach(x=>BY[x]&&G.add(BY[x].grp))};
   if(BY[v])co(v);else if(v.startsWith('SEKTOR-')){const g=GRPS.find(g=>'SEKTOR-'+grpKey(g)===v);if(g)G.add(g)}
   else if(v.startsWith('OZET-'))co(v.slice(5).split('-')[0]);else if(v.startsWith('HABER-'))co(v.split('-')[1]);
   else if(v.startsWith('KARS-')){const x=v.split('-');co(x[1]);co(x[2])}
@@ -782,7 +790,7 @@ function metricsOf(c){return ORDER.filter(m=>c.fin[m])}
 /* ---------- tickers ---------- */
 function renderTickers(){
   const nav=$('#tickers');
-  nav.innerHTML=`<button class="tk view" role="tab" data-v="GIRIS" aria-selected="${state.view==='GIRIS'}">Ana sayfa</button><button class="tk view" role="tab" data-v="HISSE" aria-selected="${state.view==='HISSE'||!!BY[state.view]||state.view.startsWith('SEKTOR-')}">Hisse</button>${PASIF.has('FON')?'':`<button class="tk view" role="tab" data-v="FON" aria-selected="${state.view==='FON'||state.view.startsWith('FON-')}">Fon</button>`}${PASIF.has('ABD')?'':`<button class="tk view" role="tab" data-v="ABD" aria-selected="${state.view==='ABD'||state.view.startsWith('ABD-')}">ABD</button>`}<button class="tk view" role="tab" data-v="HABERLER" aria-selected="${state.view.startsWith('HABER')}">Haberler</button><button class="tk view" role="tab" data-v="TEMETTU" aria-selected="${state.view==='TEMETTU'}">Temettü hesapla</button>${BESOK()?`<button class="tk view" role="tab" data-v="BES" aria-selected="${state.view==='BES'}">BES fonlarım</button>`:''}`+
+  nav.innerHTML=`<button class="tk view" role="tab" data-v="GIRIS" aria-selected="${state.view==='GIRIS'}">Ana sayfa</button><button class="tk view" role="tab" data-v="HISSE" aria-selected="${state.view==='HISSE'||!!BY[state.view]||state.view.startsWith('SEKTOR-')}">Hisse</button>${PASIF.has('FON')?'':`<button class="tk view" role="tab" data-v="FON" aria-selected="${state.view==='FON'||state.view.startsWith('FON-')}">Fon</button>`}${PASIF.has('ABD')?'':`<button class="tk view" role="tab" data-v="ABD" aria-selected="${state.view==='ABD'||state.view.startsWith('ABD-')}">ABD</button>`}<button class="tk view" role="tab" data-v="HABERLER" aria-selected="${state.view.startsWith('HABER')}">Haberler</button><button class="tk view" role="tab" data-v="PORTFOY" aria-selected="${state.view==='TEMETTU'||state.view.startsWith('PORTFOY')}">Portföy takip</button>${BESOK()?`<button class="tk view" role="tab" data-v="BES" aria-selected="${state.view==='BES'}">BES fonlarım</button>`:''}`+
    `<button class="tk view" role="tab" data-v="OZET" aria-selected="${state.view.startsWith('OZET')||state.view.startsWith('KARS-')}">Dönem özetleri</button><button class="tk view" role="tab" data-v="KARSILASTIR" aria-selected="${state.view==='KARSILASTIR'}">Karşılaştır</button><button class="tk view dev" role="tab" data-v="DENETIM" aria-selected="${state.view==='DENETIM'}">Veri denetimi</button>`;
   nav.querySelectorAll('.tk').forEach(b=>b.onclick=()=>go(b.dataset.v));
 }
@@ -825,18 +833,18 @@ const PATHMODE=/^https?:$/.test(location.protocol)&&!/yonetim/i.test(location.pa
 const secSlug=g=>g.toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 /* Geçici pasif bölümler (17 Kas 2026): menü, arama ve ana sayfadan gizli, adresleri ana sayfaya döner. Açmak için kümeden çıkar (kabuk.py PASIF ile birlikte). */
 const PASIF=new Set(['FON','ABD']);const pasif=v=>!!v&&PASIF.has(String(v).split('-')[0]);
-function okView(h){if(pasif(h))return false;if(h==='BES')return BESOK();return !!h&&(h==='TEMETTU'||!!BY[h]||/^SEKTOR-[A-Z0-9]+$/.test(h)||h==='KARSILASTIR'||h==='DENETIM'||h==='GIRIS'||/^OZET(-[A-Z0-9]+(-\d{4}-\d{2})?)?$/.test(h)||/^HABERLER(-[A-Z0-9]+)?$/.test(h)||/^HABER-[A-Z0-9]+-\d+$/.test(h)||/^KARS-[A-Z0-9]+-[A-Z0-9]+-\d{4}-\d{2}$/.test(h)||/^YAZI-[A-Z0-9-]+$/.test(h)||h==='DUYURU'||h==='HAKKINDA'||h==='HISSE'||h==='FON'||/^FON-[A-Z0-9]+$/.test(h)||h==='ABD'||/^ABD-[A-Z]{1,6}$/.test(h))}
+function okView(h){if(pasif(h))return false;if(h==='BES')return BESOK();return !!h&&(h==='TEMETTU'||h==='PORTFOY'||h==='PORTFOY-ISLEM'||!!BY[h]||/^SEKTOR-[A-Z0-9]+$/.test(h)||h==='KARSILASTIR'||h==='DENETIM'||h==='GIRIS'||/^OZET(-[A-Z0-9]+(-\d{4}-\d{2})?)?$/.test(h)||/^HABERLER(-[A-Z0-9]+)?$/.test(h)||/^HABER-[A-Z0-9]+-\d+$/.test(h)||/^KARS-[A-Z0-9]+-[A-Z0-9]+-\d{4}-\d{2}$/.test(h)||/^YAZI-[A-Z0-9-]+$/.test(h)||h==='DUYURU'||h==='HAKKINDA'||h==='HISSE'||h==='FON'||/^FON-[A-Z0-9]+$/.test(h)||h==='ABD'||/^ABD-[A-Z]{1,6}$/.test(h))}
 function pathOf(v){const l=v.toLowerCase();
   if(v==='GIRIS')return '/';if(v==='HISSE')return '/hisse/';if(v==='BES')return '/bes/';if(v==='FON')return '/fon/';if(v==='ABD')return '/abd/';if(v.startsWith('ABD-'))return '/abd/'+l.slice(4)+'/';if(v.startsWith('FON-'))return '/fon/'+l.slice(4)+'/';if(v==='HABERLER')return '/haberler/';if(v.startsWith('HABERLER-'))return '/haberler/'+l.slice(9)+'/';
   if(v.startsWith('HABER-'))return '/haber/'+l.slice(6)+'/';if(v==='OZET')return '/donem-ozetleri/';if(v.startsWith('OZET-'))return '/donem-ozeti/'+l.slice(5)+'/';
   if(v.startsWith('KARS-'))return '/karsilastirma/'+l.slice(5)+'/';if(v.startsWith('YAZI-'))return '/analiz/'+l.slice(5)+'/';
-  if(v==='KARSILASTIR')return '/karsilastir/';if(v==='DENETIM')return '/veri-denetimi/';if(v==='DUYURU')return '/duyurular/';if(v==='HAKKINDA')return '/hakkinda/';if(v==='TEMETTU')return '/temettu-hesapla/';
+  if(v==='KARSILASTIR')return '/karsilastir/';if(v==='DENETIM')return '/veri-denetimi/';if(v==='DUYURU')return '/duyurular/';if(v==='HAKKINDA')return '/hakkinda/';if(v==='TEMETTU')return '/portfoy/temettu/';if(v==='PORTFOY')return '/portfoy/';if(v==='PORTFOY-ISLEM')return '/portfoy/islemler/';
   if(v.startsWith('SEKTOR-')){const g=GRPS.find(g=>grpKey(g)===v.slice(7));return '/sektor/'+(g?secSlug(g):l.slice(7))+'/'}
   return BY[v]?'/sirket/'+l+'/':'/'}
 function viewOfPath(p){const m=decodeURIComponent(p||'/').split('/').filter(Boolean);if(!m.length)return 'GIRIS';const a=m[0],b=(m[1]||''),U=b.toUpperCase();let v='GIRIS';
   if(a==='sirket')v=U;else if(a==='sektor'){const g=GRPS.find(g=>secSlug(g)===b);v=g?'SEKTOR-'+grpKey(g):'GIRIS'}
   else if(a==='haberler')v=b?'HABERLER-'+U:'HABERLER';else if(a==='haber')v='HABER-'+U;else if(a==='donem-ozetleri')v='OZET';else if(a==='donem-ozeti')v='OZET-'+U;
-  else if(a==='karsilastirma')v='KARS-'+U;else if(a==='analiz')v='YAZI-'+U;else if(a==='karsilastir')v='KARSILASTIR';else if(a==='veri-denetimi')v='DENETIM';else if(a==='duyurular')v='DUYURU';else if(a==='hakkinda')v='HAKKINDA';else if(a==='temettu-hesapla')v='TEMETTU';else if(a==='hisse')v='HISSE';else if(a==='bes')v='BES';else if(a==='fon')v=b?'FON-'+U:'FON';else if(a==='abd')v=b?'ABD-'+U:'ABD';
+  else if(a==='karsilastirma')v='KARS-'+U;else if(a==='analiz')v='YAZI-'+U;else if(a==='karsilastir')v='KARSILASTIR';else if(a==='veri-denetimi')v='DENETIM';else if(a==='duyurular')v='DUYURU';else if(a==='hakkinda')v='HAKKINDA';else if(a==='portfoy')v=b==='islemler'?'PORTFOY-ISLEM':b==='temettu'?'TEMETTU':'PORTFOY';else if(a==='temettu-hesapla')v='TEMETTU';else if(a==='hisse')v='HISSE';else if(a==='bes')v='BES';else if(a==='fon')v=b?'FON-'+U:'FON';else if(a==='abd')v=b?'ABD-'+U:'ABD';
   return okView(v)?v:'GIRIS'}
 const navKey=e=>e&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.button&&e.button!==0));
 function setMeta(){const v=state.view,c=BY[v],cut=(t,n)=>{t=(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
@@ -846,7 +854,9 @@ function setMeta(){const v=state.view,c=BY[v],cut=(t,n)=>{t=(t||'').replace(/\s+
   else if(v==='GIRIS'){title=PASIF.has('FON')?'Sonar · Borsa İstanbul hisse analizi':'Sonar · Borsa İstanbul hisse ve fon analizi';desc=cut(`${COS.length} Borsa İstanbul şirketinin KAP finansal tabloları, gelir kırılımları, oranları ve temettüleri. Her değerin kaynağı görünür.`,158)}
   else if(v==='HISSE'){title='Hisse · Borsa İstanbul şirket analizi, finansallar ve oranlar';desc=cut(`${COS.length} Borsa İstanbul şirketinin KAP finansal tabloları, gelir kırılımları, oranları ve temettüleri. Her değerin kaynağı görünür.`,158)}else if(v==='ABD'){title='ABD hisseleri · Muhteşem 7 finansalları, marjlar ve değerleme';desc='Apple, Microsoft, Alphabet, Amazon, Nvidia, Meta ve Tesla: SEC 10-Q/10-K raporlarından çeyreklik finansallar, marjlar, F/K, geri alım ve serbest nakit akışı.'}else if(v.startsWith('ABD-')){const t=v.slice(4),S=ABDC[t];title=`${S&&S.ad?S.ad+' ('+t+')':t} hisse finansalları, marjlar ve değerleme`;desc=cut(`${S&&S.ad?S.ad+' ('+t+'): ':t+': '}${S?.intro||''} SEC 10-Q/10-K raporlarından çeyreklik hasılat, kâr, marjlar, F/K, geri alım ve serbest nakit akışı.`,158)}else if(v==='FON'){title='Fonların içinde ne var? Hisse senedi yoğun fonların portföyleri';desc='TEFAS\'ta işlem gören hisse senedi yoğun fonların portföyündeki hisseler ve ağırlıkları; aylık değişim, alış ve satışlar. Kaynak: KAP Portföy Dağılım Raporları.'}else if(v.startsWith('FON-')){const f=FONBY(v.slice(4));title=`${v.slice(4)} fonunun portföyü: hisseler ve ağırlıklar`;desc=cut(`${f?fonAd(f.ad)+': ':''}portföydeki hisseler ve ağırlıkları, aylık değişim, alış ve satışlar. Kaynak: KAP Portföy Dağılım Raporu.`,158)}else if(v==='HABERLER'||v.startsWith('HABERLER-')){const t=v.split('-')[1];title=t?`${t} haberleri ve KAP açıklamaları`:'Haberler, bilanço özetleri ve KAP açıklamaları';desc=cut((t?BY[t]?.name+': ':'')+'KAP açıklamalarının özetleri, bilanço özetleri ve karşılaştırmalar. Her rakamın kaynağı var.',158)}
   else if(v==='KARSILASTIR'){title='Şirket karşılaştırma: hasılat, kâr, PD/DD, F/K';desc='Borsa İstanbul şirketlerini sektör içinde yan yana karşılaştırın: son dört çeyrek hasılat ve kâr, marjlar, PD/DD, F/K.'}
-  else if(v==='TEMETTU'){title='Temettü hesapla · hisse ve lot gir, yıllık ve aylık temettünü gör';desc='Borsa İstanbul hisselerinde lot girerek son ödenen temettüye ve Sonar 2027 tahminine göre yıllık ve aylık brüt/net temettü geliri, temettü verimi ve ödeme ayları.'}
+  else if(v==='PORTFOY'){title='Portföy takip · Borsa İstanbul hisse portföyün, kâr/zarar ve temettü';desc='Alım ve satımlarını gir: güncel değer, kâr/zarar, alınan temettü ve dağılım. Bedelsiz ve temettüler otomatik işlenir; veriler yalnız tarayıcında saklanır.'}
+  else if(v==='PORTFOY-ISLEM'){title='Portföy takip · işlemlerim';desc='Borsa İstanbul hisse alım ve satımlarını kaydet; temettü ve bedelsizler hak kullanım gününde otomatik eklenir. CSV ve yedek dosyası olarak indir.'}
+  else if(v==='TEMETTU'){title='Temettü hesapla · Portföy takip · yıllık ve aylık temettünü gör';desc='Borsa İstanbul hisselerinde lot girerek son ödenen temettüye ve Sonar 2027 tahminine göre yıllık ve aylık brüt/net temettü geliri, temettü verimi ve ödeme ayları.'}
   else if(v==='HAKKINDA'){title='Hakkında, yöntem ve yasal uyarı';desc='Sonar nedir, veriler nereden gelir, çeyreklik değerler nasıl hesaplanır, yapay zekâ nerede kullanılır; yasal uyarı.'}
   else if(v==='DUYURU'){title='SPK bültenleri, SPK ve Borsa İstanbul duyuruları';desc='SPK haftalık bültenleri, SPK basın duyuruları ve Borsa İstanbul duyuruları tek listede; adı geçen Borsa İstanbul şirketleri etiketli, kaynağa bağlantılı.'}
   else if(v==='OZET'){title='Dönem özetleri';desc='Borsa İstanbul şirketlerinin çeyreklik bilanço özetleri; her rakamın KAP kaynağı.'}
@@ -2328,7 +2338,7 @@ function renderDuyurular(){document.documentElement.style.setProperty('--co','va
 const TMT_K='sonar_temettu';
 function tmtOku(){try{const a=JSON.parse(localStorage.getItem(TMT_K)||'[]');return Array.isArray(a)?a.filter(x=>x&&BY[x.t]&&x.l>0):[]}catch(e){return []}}
 function tmtYaz(a){try{localStorage.setItem(TMT_K,JSON.stringify(a))}catch(e){}}
-function tmtFiyat(c){const R=(c.rat||[]).filter(r=>r.price&&r.price.close).at(-1);if(R)return {v:R.price.close,p:R.p};const V=(c.val||[]).filter(v=>v.price).at(-1);return V?{v:V.price,p:V.p}:null}
+function tmtFiyat(c){const P=PFV.son?pfFiyat(c.t):null;if(P)return {v:P.v,p:P.d};const R=(c.rat||[]).filter(r=>r.price&&r.price.close).at(-1);if(R)return {v:R.price.close,p:R.p};const V=(c.val||[]).filter(v=>v.price).at(-1);return V?{v:V.price,p:V.p}:null}
 const TMT_AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 function tmtSatir(c,lot){const D=(c.div||[]).filter(d=>d.g>0);const L=D.at(-1)||null,T=c.divT,F=tmtFiyat(c);
   const sonG=L?L.g:0,sonN=L?(L.n??L.g*.85):0;const tG=T?(T.k==='zarar'?0:T.g):null;
@@ -2433,35 +2443,189 @@ function tmtHedef(S,ay){const brut=ay.esas==='brut',lb=brut?'brüt':'net';const 
    <details${ay.hgr!=null||ay.henf!==12?' open':''}><summary>Gelişmiş varsayımlar</summary><label>Reel temettü büyümesi (%/yıl)<input id="tmthr" type="number" step="any" value="${ay.hgr??''}" placeholder="geçmişe göre"></label><label>Uzun vade enflasyon (%)<input id="tmthi" type="number" step="any" min="0" value="${ay.henf}"></label></details></div></form>
    ${ilerle}${PJ.html}${yillik?`<p class="note" style="margin-top:8px">Hedef: ${ay.htur==='ay'?'aylık '+nf(ay.htutar,0)+' TL (yıllık '+nf(yillik,0)+' TL)':'yıllık '+nf(yillik,0)+' TL'} ${lb} temettü, bugünün parasıyla · üstteki Net/Brüt anahtarına göre.</p>`:''}${paket}
    <p class="note"><b>Yatırım tavsiyesi değildir.</b> Bu paket yalnız bir hesap örneğidir: senin girdiğin hisseleri, aralarındaki bugünkü temettü ağırlığını koruyarak büyütür. Geçmiş temettüler ve Sonar tahminleri gelecekteki ödemeleri garanti etmez; şirketler temettüyü azaltabilir ya da hiç dağıtmayabilir. Fiyat son çeyrek sonu kapanışıdır, güncel fiyat farklı olabilir. Tek bir şirkete yoğunlaşma, vergi ve işlem maliyetleri dikkate alınmamıştır. Projeksiyon varsayımlara dayanır; enflasyon, temettü büyümesi ve fiyatlar farklı gerçekleşebilir.</p></div>`}
+/* ===== Portföy Takip (2 Ara 2026) · basic: 1 portföy, işlem defteri, pozisyonlar, dağılım, değer grafiği; Temettü sekmesi =====
+   Veri: localStorage "sonar_portfoy" {v:1,i:[{id,t,k:'al'|'sat',d:'YYYY-MM-DD',l,f,m}]} (yalnız bu tarayıcı).
+   Fiyat: açık depo public/veri/fiyat/ (fiyat.yml): son.json (son 10 gün + son olaylar), g/<T>.json (haftalık kapanış + tüm olaylar).
+   Olaylar hak kullanım gününde, işlemlerden önce işlenir: "t" brüt temettü/pay (lot × tutar), "b" bedelsiz/bölünme (lot × oran), "r" bedelli (yalnız bilgi). */
+const PF_K='sonar_portfoy',PF_AK='sonar_pf_ayar',PF_RAW='https://raw.githubusercontent.com/cagriakkoc-dev/sonar/main/public/veri/fiyat/';
+const PFV={son:undefined,g:{},bek:{}};
+function pfOku(){try{const o=JSON.parse(localStorage.getItem(PF_K)||'{}');return Array.isArray(o.i)?o.i.filter(x=>x&&BY[x.t]&&(x.k==='al'||x.k==='sat')&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&x.l>0&&x.f>=0):[]}catch(e){return []}}
+function pfYaz(a){try{localStorage.setItem(PF_K,JSON.stringify({v:1,i:a}))}catch(e){}}
+function pfAyar(){let a={};try{a=JSON.parse(localStorage.getItem(PF_AK)||'{}')||{}}catch(e){}return {tmt:a.tmt==='elle'?'elle':'pf',sat:a.sat===true}}
+function pfAyarYaz(p){const a=Object.assign(pfAyar(),p);try{localStorage.setItem(PF_AK,JSON.stringify(a))}catch(e){}return a}
+const pfBugun=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
+const pfTr=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—';
+const pfTL=(v,d=0)=>v==null||isNaN(v)?'—':nf(v,d)+' TL';
+const pfIs=v=>v==null||isNaN(v)?'':`color:${v>0.0001?'var(--up)':v<-0.0001?'var(--down)':'var(--muted)'}`;
+const pfYuz=v=>v==null||!isFinite(v)?'—':(v>0.00001?'+':v<-0.00001?'−':'')+'%'+nf(Math.abs(v),2);
+/* stopaj: GYO, menkul kıymet ve girişim sermayesi yatırım ortaklıklarında yok; 22.12.2024'ten itibaren %15, öncesi %10 */
+const PF_STOPAJSIZ=new Set(['Gayrimenkul','Menkul kıymet yatırım ortaklığı','Girişim sermayesi']);
+const pfNetOran=(t,d)=>PF_STOPAJSIZ.has(BY[t]?.grp)?1:(d>='2024-12-22'?.85:.9);
+function pfJson(ad){const v='?v='+Math.floor(Date.now()/3e5);return fetch(PF_RAW+ad+v,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('/veri/fiyat/'+ad+v,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null))}
+function pfHazir(T){return PFV.son!==undefined&&T.every(t=>t in PFV.g)}
+function pfYukle(T){const P=[];if(PFV.son===undefined&&!PFV.bek.son){PFV.bek.son=1;P.push(pfJson('son.json').then(j=>{PFV.son=j}))}
+  T.forEach(t=>{if(!(t in PFV.g)&&!PFV.bek[t]){PFV.bek[t]=1;P.push(pfJson('g/'+t+'.json').then(j=>{PFV.g[t]=j}))}});return Promise.all(P)}
+function pfOlay(t){const M=new Map();[...(PFV.g[t]?.o||[]),...(PFV.son?.h?.[t]?.o||[])].forEach(o=>M.set(o[0]+o[1],o));return [...M.values()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:(a[1]==='b'?-1:1))}
+function pfFiyat(t){const c=PFV.son?.h?.[t]?.c||[];const L=c.at(-1),P=c.at(-2);if(L)return {v:L[1],d:L[0],p:P?P[1]:null};const w=PFV.g[t]?.w||[];const W=w.at(-1);return W?{v:W[1],d:W[0],p:null}:null}
+/* bir hissenin işlem + olay akışı: her adımdan sonraki durum (zaman çizgisi) ve özet */
+function pfAkis(t,I){const Ix=I.filter(x=>x.t===t).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);if(!Ix.length)return null;const ilk=Ix[0].d;
+  const O=pfOlay(t).filter(o=>o[0]>ilk);const A=[...O.map(o=>({d:o[0],o})),...Ix.map(x=>({d:x.d,x}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.o&&!b.o?-1:!a.o&&b.o?1:0));
+  let lot=0,mal=0,ger=0,tB=0,tN=0,hata=null;const Z=[],K=[],B=[];
+  for(const s of A){if(s.o){const [d,k,v]=s.o;if(lot<=0)continue;
+      if(k==='b'){const yeni=Math.floor(lot*v+1e-6);K.push({d,t,tur:'b',v,lot0:lot,lot1:yeni});lot=yeni}
+      else if(k==='t'){const b=lot*v,n=b*pfNetOran(t,d);tB+=b;tN+=n;K.push({d,t,tur:'t',v,lot0:lot,b,n})}
+      else if(k==='r'){B.push({d,t,v,lot0:lot});K.push({d,t,tur:'r',v,lot0:lot})}}
+    else{const x=s.x;if(x.k==='al'){lot+=x.l;mal+=x.l*x.f+(x.m||0)}else{if(x.l>lot+1e-9){hata={x,lot};continue}const o=lot?mal/lot:0;ger+=x.l*x.f-(x.m||0)-x.l*o;mal-=x.l*o;lot-=x.l;if(lot<1e-9){lot=0;mal=0}}}
+    Z.push({d:s.d,lot,mal})}
+  const F=pfFiyat(t),deg=F?lot*F.v:null;
+  return {t,c:BY[t],lot,mal,ort:lot?mal/lot:null,F,deg,kz:deg!=null?deg-mal:null,kzY:deg!=null&&mal?(deg/mal-1)*100:null,gun:F&&F.p&&lot?lot*(F.v-F.p):null,gunY:F&&F.p?(F.v/F.p-1)*100:null,ger,tB,tN,K,B,Z,hata,ilk}}
+function pfHesap(I){const T=[...new Set(I.map(x=>x.t))];const R=T.map(t=>pfAkis(t,I)).filter(Boolean);const ac=R.filter(r=>r.lot>0);
+  const top=(L,k)=>L.reduce((a,r)=>a+(r[k]||0),0);const deg=top(ac,'deg'),mal=top(ac,'mal');
+  const gunP=ac.reduce((a,r)=>a+(r.F&&r.F.p?r.lot*r.F.p:0),0);
+  return {R,ac,deg,mal,kz:deg-mal,kzY:mal?(deg/mal-1)*100:null,ger:top(R,'ger'),tB:top(R,'tB'),tN:top(R,'tN'),gun:top(ac,'gun'),gunY:gunP?top(ac,'gun')/gunP*100:null,
+    fiyatYok:ac.filter(r=>!r.F).map(r=>r.t),sonGun:ac.map(r=>r.F?.d).filter(Boolean).sort().at(-1)||null}}
+/* üst başlık ve sekmeler */
+function pfBas(v){const S=[['PORTFOY','Özet'],['PORTFOY-ISLEM','İşlemler'],['TEMETTU','Temettü']];
+  return `<section class="home-hero pfhero"><div class="eyebrow">Sonar · araç</div><h1>Portföy <em>takip</em></h1><p>Alım ve satımlarını gir; güncel değeri, kâr/zararı, aldığın temettüleri ve dağılımı Sonar hesaplasın. Bedelsiz ve temettüler otomatik işlenir. Veriler yalnız bu tarayıcıda saklanır.</p>
+  <nav class="pftab" aria-label="Portföy bölümleri">${S.map(([k,l])=>`<a href="${pathOf(k)}" data-go="${k}" aria-current="${v===k?'page':'false'}">${l}</a>`).join('')}</nav></section>`}
+const PF_PAL=['#2f6fd6','#d58a20','#3fb37f','#bf4f74','#7a67bd','#4aa8c9','#a3a948','#e07b39','#8d6e63','#5c7cfa','#e0567a','#3fb8af'];
+function pfHalka(R,baslik){const T=R.reduce((a,x)=>a+x.v,0);if(!T)return '';const C=60,r=58,rw=15;let a0=-Math.PI/2,p='';
+  R.forEach(x=>{const a=x.v/T*Math.PI*2,a1=a0+a;if(R.length===1){p+=`<circle cx="${C}" cy="${C}" r="${r-rw/2}" fill="none" stroke="${x.col}" stroke-width="${rw}"></circle>`}else{const L=a>Math.PI?1:0,P=(rr,aa)=>[C+rr*Math.cos(aa),C+rr*Math.sin(aa)].map(v=>v.toFixed(2)).join(' ');
+    p+=`<path d="M ${P(r,a0)} A ${r} ${r} 0 ${L} 1 ${P(r,a1)} L ${P(r-rw,a1)} A ${r-rw} ${r-rw} 0 ${L} 0 ${P(r-rw,a0)} Z" fill="${x.col}"><title>${esc(x.t)} · %${nf(x.v/T*100,1)}</title></path>`}a0=a1});
+  return `<div class="tmtp"><h4>${esc(baslik)}</h4><div class="tmtpi"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(baslik)}">${p}</svg><ul>${R.map(x=>`<li><i style="background:${x.col}"></i><b>${esc(x.t)}</b><span>%${nf(x.v/T*100,1)}</span><em>${pfTL(x.v)}</em></li>`).join('')}</ul></div></div>`}
+/* değer ve maliyet: haftalık kapanışlarla, son nokta güncel */
+function pfSeri(H){if(!H.R.length)return [];const ilk=H.R.map(r=>r.ilk).sort()[0];const G=new Set();H.R.forEach(r=>(PFV.g[r.t]?.w||[]).forEach(w=>{if(w[0]>=ilk)G.add(w[0])}));
+  const D=[...G].sort();const bug=H.sonGun;const out=[];
+  const durum=(r,d)=>{let s=null;for(const z of r.Z){if(z.d<=d)s=z;else break}return s};
+  const fiy=(r,d)=>{let v=null;for(const w of (PFV.g[r.t]?.w||[])){if(w[0]<=d)v=w[1];else break}return v};
+  for(const d of D){if(bug&&d>=bug)break;let deg=0,mal=0,eks=0;for(const r of H.R){const s=durum(r,d);if(!s||!s.lot)continue;const f=fiy(r,d);if(f==null){eks=1;continue}deg+=s.lot*f;mal+=s.mal}if(mal||deg)out.push({d,deg,mal,eks})}
+  if(bug)out.push({d:bug,deg:H.deg,mal:H.mal,eks:H.fiyatYok.length?1:0});return out}
+function pfGrafik(S,TK){if(S.length<2)return `<p class="note">Grafik için en az iki haftalık veri gerekiyor.</p>`;const W=720,Hh=220,l=56,r=10,t=10,b=24;
+  const mx=Math.max(...S.map(s=>Math.max(s.deg,s.mal)))*1.05||1,mn=0;const X=i=>l+i*(W-l-r)/(S.length-1),Y=v=>t+(1-(v-mn)/(mx-mn))*(Hh-t-b);
+  const yol=k=>S.map((s,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(s[k]).toFixed(1)).join(' ');
+  const ad=[0,.25,.5,.75,1].map(f=>mn+(mx-mn)*f);const yil=[];S.forEach((s,i)=>{if(!i||s.d.slice(0,4)!==S[i-1].d.slice(0,4))yil.push(i)});
+  const kisa=v=>v>=1e6?nf(v/1e6,1)+' mn':v>=1e3?nf(v/1e3,0)+' bin':nf(v,0);
+  const bant=S.map((s,i)=>{const k=TK.push(`<div class="eyebrow">${pfTr(s.d)}</div><div>Değer <b>${pfTL(s.deg)}</b></div><div>Maliyet <b>${pfTL(s.mal)}</b></div><div style="${pfIs(s.deg-s.mal)}">Kâr/zarar ${pfTL(s.deg-s.mal)}</div>`)-1;const x0=i?(X(i-1)+X(i))/2:l,x1=i<S.length-1?(X(i)+X(i+1))/2:W-r;return `<rect x="${x0.toFixed(1)}" y="${t}" width="${(x1-x0).toFixed(1)}" height="${Hh-t-b}" fill="transparent" data-tk="${k}"></rect>`}).join('');
+  return `<div class="legend" style="margin-bottom:6px"><span><i class="sw" style="background:var(--accent)"></i>Portföy değeri</span><span><i class="sw" style="background:var(--muted)"></i>Maliyet (yatırdığın, açık pozisyonlar)</span></div>
+  <svg class="pfg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Portföy değeri ve maliyet, haftalık">${ad.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"></line><text x="${l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${kisa(v)}</text>`).join('')}
+  ${yil.map(i=>`<text x="${X(i).toFixed(1)}" y="${Hh-6}" font-size="10" fill="var(--muted)">${S[i].d.slice(0,4)}</text>`).join('')}
+  <path d="${yol('mal')}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"></path><path d="${yol('deg')}" fill="none" stroke="var(--accent)" stroke-width="2"></path>${bant}</svg>`}
+const pfGoBagla=()=>app.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{if(navKey(e))return;e.preventDefault();go(b.dataset.go)});
+function pfTipBagla(TK){pfGoBagla();app.querySelectorAll('[data-tk]').forEach(el=>{const h=e=>showTip(e,TK[+el.dataset.tk]);el.addEventListener('mousemove',h);el.addEventListener('mouseleave',hideTip);el.addEventListener('click',e=>{e.stopPropagation();h(e)})})}
+function pfYukleniyor(v,T){app.innerHTML=pfBas(v)+`<div class="grid"><div class="panel s12"><p class="note">Fiyatlar yükleniyor…</p></div></div>`;pfGoBagla();pfYukle(T).then(()=>{if(state.view===v)render()})}
+function renderPortfoy(){document.documentElement.style.setProperty('--co','var(--accent)');const I=pfOku(),T=[...new Set(I.map(x=>x.t))];
+  if(!I.length){app.innerHTML=pfBas('PORTFOY')+`<div class="grid"><div class="panel s12"><div class="ph"><h2>Portföyün boş</h2></div><p>İlk alımını <a href="${pathOf('PORTFOY-ISLEM')}" data-go="PORTFOY-ISLEM">İşlemler</a> sekmesinden ekle: hisse, tarih, lot ve fiyat yeterli. Aldığın temettüleri ve bedelsizleri Sonar kendisi işler.</p></div></div>`;pfGoBagla();return}
+  if(!pfHazir(T))return pfYukleniyor('PORTFOY',T);
+  const H=pfHesap(I),ay=pfAyar(),TK=[];
+  const sira=H.ac.slice().sort((a,b)=>(b.deg||0)-(a.deg||0));const renk={};sira.forEach((r,i)=>renk[r.t]=PF_PAL[i%PF_PAL.length]);
+  const sat=H.R.filter(r=>r.lot<=0);const sek={};H.ac.forEach(r=>{const g=r.c.grp||'Diğer';sek[g]=(sek[g]||0)+(r.deg||0)});
+  const SK=Object.entries(sek).sort((a,b)=>b[1]-a[1]).map(([t,v],i)=>({t,v,col:PF_PAL[i%PF_PAL.length]}));
+  const topGet=H.kz+H.ger+H.tN;const seri=pfSeri(H);const B=H.R.flatMap(r=>r.B);
+  app.innerHTML=pfBas('PORTFOY')+`<div class="grid">
+  ${!PFV.son?`<div class="panel s12"><p class="note">Fiyat verisi şu an alınamadı; değerler boş görünebilir. Biraz sonra yeniden dene.</p></div>`:''}
+  <div class="panel s12"><div class="ph"><h2>Özet</h2><span class="note">Son kapanış ${pfTr(H.sonGun)} · fiyatlar seans sonunda güncellenir</span></div>
+   <div class="tmtk pfk">
+    <div class="small"><h4>Portföy değeri</h4><div class="v">${pfTL(H.deg)}</div><div class="note">Elindeki lotlar × son kapanış</div></div>
+    <div class="small"><h4>Maliyet</h4><div class="v">${pfTL(H.mal)}</div><div class="note">Elindeki hisseler için ödediğin tutar (komisyon dahil)</div></div>
+    <div class="small"><h4>Kâr / zarar</h4><div class="v" style="${pfIs(H.kz)}">${pfTL(H.kz)}</div><div class="note">${pfYuz(H.kzY)} · değer − maliyet</div></div>
+    <div class="small"><h4>Bugün</h4><div class="v" style="${pfIs(H.gun)}">${pfTL(H.gun)}</div><div class="note">${pfYuz(H.gunY)} · bir önceki kapanışa göre</div></div>
+    <div class="small"><h4>Alınan temettü (net)</h4><div class="v">${pfTL(H.tN)}</div><div class="note">brüt ${pfTL(H.tB)} · hak kullanım tarihindeki lotlarınla</div></div>
+    <div class="small"><h4>Toplam getiri</h4><div class="v" style="${pfIs(topGet)}">${pfTL(topGet)}</div><div class="note">kâr/zarar + satışlardan ${pfTL(H.ger)} + net temettü</div></div>
+   </div>
+   ${H.fiyatYok.length?`<p class="note">Fiyatı bulunamayan: ${H.fiyatYok.join(', ')} (değere katılmadı).</p>`:''}
+   ${B.length?`<div class="pfuy">${B.map(b=>`<p><b>${b.t}</b> · ${pfTr(b.d)} bedelli sermaye artırımı: her 1 lot için ${nf(b.v-1,4)} yeni pay hakkı (o gün ${nf(b.lot0,0)} lot). Rüçhan hakkını kullandıysan alımı İşlemler'e “Al” olarak rüçhan fiyatından (çoğunlukla 1 TL) ekle.</p>`).join('')}</div>`:''}</div>
+  <div class="panel s12"><div class="ph"><h2>Hisselerim</h2><label class="note pfchk"><input type="checkbox" id="pfsat" ${ay.sat?'checked':''}> Satılanları göster (${sat.length})</label></div>
+   <div class="tw"><table class="t pft"><thead><tr><th>Hisse</th><th>Lot</th><th>Ort. maliyet</th><th>Son fiyat</th><th>Değer</th><th>Kâr / zarar</th><th>Bugün</th><th>Alınan temettü (net)</th><th>Pay</th></tr></thead><tbody>
+   ${sira.map(r=>`<tr><td style="text-align:left"><span class="sw" style="background:${renk[r.t]}"></span> <a href="/sirket/${r.t.toLowerCase()}/" data-go="${r.t}"><b>${r.t}</b></a><div class="note" style="margin:0">${esc(r.c.name)}</div></td>
+    <td>${nf(r.lot,0)}</td><td>${nf(r.ort,2)}</td><td>${r.F?nf(r.F.v,2):'—'}</td><td>${pfTL(r.deg)}</td>
+    <td style="${pfIs(r.kz)}">${pfTL(r.kz)}<div class="note" style="margin:0;${pfIs(r.kz)}">${pfYuz(r.kzY)}</div></td><td style="${pfIs(r.gunY)}">${pfYuz(r.gunY)}</td>
+    <td>${r.tN?pfTL(r.tN):'—'}</td><td>${H.deg&&r.deg!=null?'%'+nf(r.deg/H.deg*100,1):'—'}</td></tr>`).join('')}
+   ${ay.sat?sat.map(r=>`<tr class="pfsold"><td style="text-align:left"><b>${r.t}</b><div class="note" style="margin:0">satıldı</div></td><td>0</td><td>—</td><td>${r.F?nf(r.F.v,2):'—'}</td><td>—</td><td style="${pfIs(r.ger)}">${pfTL(r.ger)}<div class="note" style="margin:0">satıştan</div></td><td>—</td><td>${r.tN?pfTL(r.tN):'—'}</td><td>—</td></tr>`).join(''):''}
+   </tbody></table></div>
+   <p class="note">Ortalama maliyet: alımların toplam tutarı (komisyon dahil) ÷ lot; bedelsizde lot artar, toplam maliyet aynı kalır. Satışta kâr ortalama maliyete göre hesaplanır.</p></div>
+  <div class="panel s12"><div class="ph"><h2>Dağılım</h2></div><div class="tmtpie">${pfHalka(sira.map(r=>({t:r.t,v:r.deg||0,col:renk[r.t]})),'Hisse bazında')}${pfHalka(SK,'Sektör bazında')}</div></div>
+  <div class="panel s12"><div class="ph"><h2>Değer ve maliyet</h2><span class="note">haftalık kapanışlarla</span></div>${pfGrafik(seri,TK)}
+   <p class="note">Değer çizgisi maliyetin üstündeyse portföyün kârda. Satış yaptığın haftalarda maliyet düşer; temettüler bu grafiğe katılmaz.</p></div>
+  <p class="note s12" style="grid-column:span 12">Fiyatlar: İş Yatırım günlük kapanış verisi, gecikmeli. Temettü ve bedelsizler hak kullanım günlerinde düzeltilmiş fiyattan otomatik çıkarılır; aracı kurumundaki tutarlarla küçük farklar olabilir. Yatırım tavsiyesi değildir.</p></div>`;
+  pfTipBagla(TK);const cb=$('#pfsat');if(cb)cb.onchange=()=>{pfAyarYaz({sat:cb.checked});render()}}
+function pfIndir(ad,metin,tur){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([metin],{type:tur}));a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function renderPortfoyIslem(){document.documentElement.style.setProperty('--co','var(--accent)');const I=pfOku(),T=[...new Set(I.map(x=>x.t))];
+  if(!pfHazir(T))return pfYukleniyor('PORTFOY-ISLEM',T);
+  const H=pfHesap(I),bug=pfBugun();const K=H.R.flatMap(r=>r.K.filter(k=>k.tur!=='r'));
+  const L=[...I.map(x=>({d:x.d,x})),...K.map(k=>({d:k.d,k}))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(a.x&&!b.x?-1:1));
+  const hata=H.R.filter(r=>r.hata);
+  app.innerHTML=pfBas('PORTFOY-ISLEM')+`<div class="grid"><div class="panel s12"><div class="ph"><h2>İşlem ekle</h2></div>
+   <form id="pff" class="pff" autocomplete="off">
+    <label class="pfl">Hisse<input id="pft" list="pftl" placeholder="Kod ya da ad (ör. FROTO)" required></label><datalist id="pftl">${COS.slice().sort((a,b)=>a.t<b.t?-1:1).map(c=>`<option value="${c.t}">${esc(c.name)}</option>`).join('')}</datalist>
+    <div class="pfl">İşlem<div class="seg" role="group" aria-label="İşlem türü"><button type="button" class="chip" data-pfk="al" aria-pressed="true">Al</button><button type="button" class="chip" data-pfk="sat" aria-pressed="false">Sat</button></div></div>
+    <label class="pfl">Tarih<input id="pfd" type="date" min="2021-01-01" max="${bug}" value="${bug}" required></label>
+    <label class="pfl">Lot<input id="pfn" type="number" min="1" step="1" placeholder="adet" required></label>
+    <label class="pfl">Fiyat (TL)<input id="pfp" type="number" min="0" step="0.0001" placeholder="pay başı" required></label>
+    <label class="pfl">Komisyon (TL)<input id="pfm" type="number" min="0" step="0.01" placeholder="isteğe bağlı"></label>
+    <button class="chip pfkay" type="submit">Kaydet</button></form>
+   <p class="note" id="pfmsg" style="margin-top:8px">Temettü ve bedelsizleri girmene gerek yok; hak kullanım günündeki lotlarına göre otomatik eklenir.</p></div>
+  ${hata.length?`<div class="panel s12 pfuy">${hata.map(r=>`<p><b>${r.t}</b> · ${pfTr(r.hata.x.d)} satışı (${nf(r.hata.x.l,0)} lot) o gün elindeki lottan (${nf(r.hata.lot,0)}) fazla; hesaba katılmadı. Tarihi ya da lotu kontrol et.</p>`).join('')}</div>`:''}
+  <div class="panel s12"><div class="ph"><h2>Geçmiş</h2><div class="seg"><button type="button" class="chip" id="pfcsv">CSV indir</button><button type="button" class="chip" id="pfdis">Yedeği indir</button><button type="button" class="chip" id="pfice">Yedekten yükle</button><input type="file" id="pfdosya" accept="application/json,.json" hidden></div></div>
+   ${L.length?`<div class="tw"><table class="t pft"><thead><tr><th style="text-align:left">Tarih</th><th style="text-align:left">İşlem</th><th style="text-align:left">Hisse</th><th>Lot</th><th>Fiyat</th><th>Tutar</th><th></th></tr></thead><tbody>
+   ${L.map(s=>{if(s.x){const x=s.x,tut=x.l*x.f+(x.k==='al'?1:-1)*(x.m||0);return `<tr><td style="text-align:left">${pfTr(x.d)}</td><td style="text-align:left"><span class="pfr ${x.k}">${x.k==='al'?'Alış':'Satış'}</span></td><td style="text-align:left"><b>${x.t}</b></td><td>${nf(x.l,0)}</td><td>${nf(x.f,4)}</td><td>${pfTL(tut,2)}${x.m?`<div class="note" style="margin:0">komisyon ${pfTL(x.m,2)}</div>`:''}</td><td><button class="chip" data-pfsil="${esc(x.id)}" aria-label="${x.t} ${pfTr(x.d)} işlemini sil">Sil</button></td></tr>`}
+     const k=s.k;return k.tur==='t'?`<tr class="pfoto"><td style="text-align:left">${pfTr(k.d)}</td><td style="text-align:left"><span class="pfr t">Temettü</span></td><td style="text-align:left"><b>${k.t}</b></td><td>${nf(k.lot0,0)}</td><td>${nf(k.v,4)}<div class="note" style="margin:0">brüt / pay</div></td><td>${pfTL(k.n,2)}<div class="note" style="margin:0">net · brüt ${pfTL(k.b,2)}</div></td><td><span class="note">otomatik</span></td></tr>`
+      :`<tr class="pfoto"><td style="text-align:left">${pfTr(k.d)}</td><td style="text-align:left"><span class="pfr b">Bedelsiz</span></td><td style="text-align:left"><b>${k.t}</b></td><td>${nf(k.lot0,0)} → ${nf(k.lot1,0)}</td><td>×${nf(k.v,4)}</td><td>—</td><td><span class="note">otomatik</span></td></tr>`}).join('')}
+   </tbody></table></div>`:`<p class="note">Henüz işlem yok.</p>`}
+   <p class="note">Yedeği indir: tüm işlemlerin tek dosyada; başka tarayıcıya ya da cihaza “Yedekten yükle” ile taşıyabilirsin. Üyelik geldiğinde işlemler hesabına aktarılabilecek.</p></div></div>`;
+  pfGoBagla();let tur='al';const msg=t=>{const m=$('#pfmsg');if(m)m.textContent=t};
+  app.querySelectorAll('[data-pfk]').forEach(b=>b.onclick=()=>{tur=b.dataset.pfk;app.querySelectorAll('[data-pfk]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  const oner=()=>{const t=($('#pft').value||'').trim().toUpperCase(),d=$('#pfd').value,p=$('#pfp');if(!BY[t]||!p)return;const c=PFV.son?.h?.[t]?.c||[];const k=c.find(x=>x[0]===d);p.placeholder=k?'kapanış '+nf(k[1],2):'pay başı'};
+  $('#pft').onchange=oner;$('#pfd').onchange=oner;
+  $('#pff').onsubmit=e=>{e.preventDefault();const q=$('#pft').value.trim().toUpperCase();const c=BY[q]||COS.find(x=>x.name.toLocaleUpperCase('tr').includes(q.toLocaleUpperCase('tr')));
+    if(!c)return msg('Hisse bulunamadı. Listeden seç.');const d=$('#pfd').value,l=Math.floor(+$('#pfn').value),f=+$('#pfp').value,m=+$('#pfm').value||0;
+    if(!d||d>bug||d<'2021-01-01')return msg('Tarih 2021 başı ile bugün arasında olmalı.');if(!(l>0))return msg('Lot 1 ya da daha fazla olmalı.');if(!(f>0))return msg('Fiyatı gir.');
+    const yeni={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:c.t,k:tur,d,l,f,m:m>0?m:0};const A=[...pfOku(),yeni];
+    if(tur==='sat'){pfYukle([c.t]).then(()=>{const r=pfAkis(c.t,A);if(r&&r.hata&&r.hata.x.id===yeni.id)return msg(`${c.t}: ${pfTr(d)} tarihinde elinde ${nf(r.hata.lot,0)} lot var; daha fazlasını satamazsın.`);pfYaz(A);render()});return}
+    pfYaz(A);pfYukle([c.t]).then(()=>render())};
+  app.querySelectorAll('[data-pfsil]').forEach(b=>b.onclick=()=>{const A=pfOku(),x=A.find(y=>y.id===b.dataset.pfsil);if(!x)return;pfYaz(A.filter(y=>y.id!==x.id));render();
+    msg('');const m=$('#pfmsg');if(m){m.innerHTML=`${x.t} · ${pfTr(x.d)} işlemi silindi. <button type="button" class="chip" id="pfgeri">Geri al</button>`;$('#pfgeri').onclick=()=>{pfYaz([...pfOku(),x]);render()}}});
+  $('#pfcsv').onclick=()=>{const S=[['tarih','islem','hisse','lot','fiyat','komisyon','net_temettu','brut_temettu','bedelsiz_oran'].join(';')];
+    L.slice().reverse().forEach(s=>{if(s.x){const x=s.x;S.push([x.d,x.k==='al'?'alis':'satis',x.t,x.l,String(x.f).replace('.',','),String(x.m||0).replace('.',','),'','',''].join(';'))}else if(s.k.tur==='t'){const k=s.k;S.push([k.d,'temettu',k.t,k.lot0,String(k.v).replace('.',','),'',k.n.toFixed(2).replace('.',','),k.b.toFixed(2).replace('.',','),''].join(';'))}else{const k=s.k;S.push([k.d,'bedelsiz',k.t,k.lot1,'','','','',String(k.v).replace('.',',')].join(';'))}});
+    pfIndir('sonar-portfoy-'+bug+'.csv','﻿'+S.join('\n'),'text/csv;charset=utf-8')};
+  $('#pfdis').onclick=()=>pfIndir('sonar-portfoy-yedek-'+bug+'.json',JSON.stringify({v:1,i:pfOku()},null,1),'application/json');
+  $('#pfice').onclick=()=>$('#pfdosya').click();
+  $('#pfdosya').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{let o;try{o=JSON.parse(s)}catch(_){return msg('Dosya okunamadı.')}const Y=(o&&Array.isArray(o.i)?o.i:[]).filter(x=>x&&BY[x.t]&&(x.k==='al'||x.k==='sat')&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&x.l>0&&x.f>=0);
+    if(!Y.length)return msg('Dosyada geçerli işlem yok.');const A=pfOku(),ids=new Set(A.map(x=>x.id));const ek=Y.filter(x=>!ids.has(x.id)).map(x=>({id:String(x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:x.t,k:x.k,d:x.d,l:+x.l,f:+x.f,m:+x.m||0}));
+    pfYaz([...A,...ek]);render();msg(`${ek.length} işlem eklendi${Y.length-ek.length?`, ${Y.length-ek.length} işlem zaten vardı`:''}.`)})}}
+/* Temettü sekmesi: lotlar portföyden (varsayılan, portföy doluysa) ya da elle */
+function pfTmtLot(){const I=pfOku();if(!I.length)return null;const T=[...new Set(I.map(x=>x.t))];if(!pfHazir(T))return undefined;return pfHesap(I).ac.map(r=>({t:r.t,l:r.lot}))}
+
 function renderTemettu(){document.documentElement.style.setProperty('--co','var(--accent)');
   const ay=tmtAyar(),brut=ay.esas==='brut',lb=brut?'brüt':'net',kS=brut?'yB':'yN',kT=brut?'tB':'tN';
-  const A=tmtOku(),S=A.map(x=>tmtSatir(BY[x.t],x.l));const tl=v=>v==null?'—':nf(v,2)+' TL',tl0=v=>v==null?'—':nf(v,0)+' TL';
+  const pa=pfAyar(),PI=pfOku(),PM=!!PI.length&&pa.tmt==='pf';let PL=null;if(PM){PL=pfTmtLot();if(PL===undefined)return pfYukleniyor('TEMETTU',[...new Set(PI.map(x=>x.t))])}
+  if(PFV.son===undefined)pfYukle([]).then(()=>{if(state.view==='TEMETTU')render()});
+  const A=PM?PL.filter(x=>BY[x.t]&&x.l>0):tmtOku(),S=A.map(x=>tmtSatir(BY[x.t],x.l));const tl=v=>v==null?'—':nf(v,2)+' TL',tl0=v=>v==null?'—':nf(v,0)+' TL';
   const top=k=>S.reduce((a,r)=>a+(r[k]||0),0),varT=S.some(r=>r.tB!=null),tutar=top('tutar'),vS=tutar?top(kS)/tutar*100:null,vT=tutar&&varT?top(kT)/tutar*100:null;const TK=[];
-  app.innerHTML=`<section class="home-hero"><div class="eyebrow">Sonar · araç</div><h1>Temettü <em>hesapla</em></h1><p>Hisse seç, lot gir: son ödenen temettüye ve Sonar'ın 2027 tahminine göre yıllık ve aylık temettü gelirini gör. Girdiğin hisseler yalnız bu tarayıcıda saklanır.</p></section>
-  <div class="grid"><div class="panel s12"><div class="ph"><h2>Hisse ekle</h2></div>
+  app.innerHTML=`${pfBas('TEMETTU')}
+  <div class="grid">${PI.length?`<div class="panel s12"><div class="ph"><h2>Lotlar nereden gelsin?</h2><div class="seg" role="group" aria-label="Lot kaynağı"><button type="button" class="chip" data-pftmt="pf" aria-pressed="${PM}">Portföyümden</button><button type="button" class="chip" data-pftmt="elle" aria-pressed="${!PM}">Elle girdiklerim</button></div></div><p class="note" style="margin:0">${PM?'Lotlar Özet sekmesindeki açık pozisyonlarından geliyor; bedelsizler işlenmiş. Değiştirmek için İşlemler sekmesini kullan.':'Bu liste yalnız bu sekmede; portföyündeki işlemleri etkilemez.'}</p></div>`:''}${PM?'':`<div class="panel s12"><div class="ph"><h2>Hisse ekle</h2></div>
    <form id="tmtf" class="tmtf" autocomplete="off"><input id="tmtt" list="tmtl" placeholder="Hisse kodu ya da adı (ör. TUPRS)" aria-label="Hisse" required><datalist id="tmtl">${COS.slice().sort((a,b)=>a.t<b.t?-1:1).map(c=>`<option value="${c.t}">${esc(c.name)}</option>`).join('')}</datalist>
-   <input id="tmtn" type="number" min="1" step="1" placeholder="Lot (adet)" aria-label="Lot" required><button class="chip" type="submit">Ekle</button></form><p class="note" id="tmtm" style="margin-top:8px"></p></div>
+   <input id="tmtn" type="number" min="1" step="1" placeholder="Lot (adet)" aria-label="Lot" required><button class="chip" type="submit">Ekle</button></form><p class="note" id="tmtm" style="margin-top:8px"></p></div>`}
   ${S.length?`<div class="panel s12"><div class="ph"><h2>Temettü gelirim</h2>
    <div class="tmtbar"><label class="tsw" title="Net ya da brüt temettü"><span class="${brut?'':'on'}">Net</span><button type="button" role="switch" aria-checked="${brut}" aria-label="Brüt göster" id="tmtesas"><i></i></button><span class="${brut?'on':''}">Brüt</span></label>
    <div class="seg" role="group" aria-label="Görünüm"><button type="button" class="chip" data-gor="toplam" aria-pressed="${ay.gor==='toplam'}">Toplam</button><button type="button" class="chip" data-gor="sirket" aria-pressed="${ay.gor==='sirket'}">Şirket kırılımlı</button></div></div></div>
    <p class="note" style="margin:-4px 0 12px">Brüt: şirketin pay başına ödediği tutar × lot. Net: %15 stopaj sonrası (son yılda şirketin açıkladığı net tutar). Aylık: yıllık ÷ 12.</p>
    <div class="tmtk"><div class="small"><h4>Yıllık ${lb} · son ödenen</h4><div class="v">${tl0(top(kS))}</div><div class="note">aylık ~${tl0(top(kS)/12)} · ${brut?'net '+tl0(top('yN')):'brüt '+tl0(top('yB'))}</div></div>
    ${varT?`<div class="small"><h4>Yıllık ${lb} · 2027 tahmini</h4><div class="v">${tl0(top(kT))}</div><div class="note">aylık ~${tl0(top(kT)/12)} · ${brut?'net '+tl0(top('tN')):'brüt '+tl0(top('tB'))}</div></div>`:''}
-   <div class="small"><h4>Portföy değeri</h4><div class="v">${tl0(tutar)}</div><div class="note">son çeyrek sonu kapanışıyla</div></div>
+   <div class="small"><h4>Portföy değeri</h4><div class="v">${tl0(tutar)}</div><div class="note">${PFV.son?'son kapanışla':'son çeyrek sonu kapanışıyla'}</div></div>
    <div class="small"><h4>Temettü verimi (${lb})</h4><div class="v">${vS==null?'—':'%'+nf(vS,2)}</div><div class="note">${vT!=null?'2027 tahmini %'+nf(vT,2):'son ödenen yıla göre'}</div></div></div>
    <div class="tmtpie">${tmtPasta(S,kS,'Son ödenen yıl · '+lb)}${varT?tmtPasta(S,kT,'2027 tahmini · '+lb):''}</div>
    <div class="tw"><table class="t tmt"><thead><tr><th>Hisse</th><th>Lot</th><th>Son ödenen (pay başı)</th><th>Yıllık brüt</th><th>Yıllık net</th><th>Aylık ${lb}</th><th>2027 tahmini (pay başı)</th><th>Yıllık ${lb} · 2027</th><th>Verim</th><th>Ödeme ayı</th><th></th></tr></thead><tbody>
    ${S.map((r,i)=>`<tr><td style="text-align:left"><span class="sw" style="background:${tmtRenk(i)}"></span> <a href="/sirket/${r.c.t.toLowerCase()}/" data-go="${r.c.t}"><b>${r.c.t}</b></a><div class="note" style="margin:0">${esc(r.c.name)}</div></td>
-    <td><input class="tmtlot" data-i="${i}" type="number" min="1" step="1" value="${r.lot}" aria-label="${r.c.t} lot"></td>
+    <td>${PM?nf(r.lot,0):`<input class="tmtlot" data-i="${i}" type="number" min="1" step="1" value="${r.lot}" aria-label="${r.c.t} lot">`}</td>
     <td>${r.L?nf(r.sonG,3)+' TL<div class="note" style="margin:0">'+r.L.y+(r.L.part?' · kısmi yıl':'')+'</div>':'<span class="note">temettü yok</span>'}</td>
     <td>${tl(r.yB)}</td><td>${tl(r.yN)}</td><td>${tl(r[kS]/12)}</td>
     <td>${r.T?(r.T.k==='zarar'?'0 <div class="note" style="margin:0">2026 tahmini zarar</div>':'~'+nf(r.tG,2)+' TL<div class="note" style="margin:0">aralık '+nf(r.T.lo,2)+'–'+nf(r.T.hi,2)+'</div>'):'—'}</td>
     <td>${tl(r[kT])}</td><td>${r.ver!=null?'%'+nf(brut?r.ver:r.ver*(r.sonG?r.sonN/r.sonG:1),2):'—'}${r.tver!=null?'<div class="note" style="margin:0">2027 ~%'+nf(brut?r.tver:r.tver*(r.sonG?r.sonN/r.sonG:.85),2)+'</div>':''}</td>
-    <td>${r.aylar.length?[...new Set(r.aylar.map(a=>a[0]))].map(m=>TMT_AY[m-1]).join(', '):'—'}</td><td><button class="chip" data-tmtdel="${i}" aria-label="${r.c.t} sil">Sil</button></td></tr>`).join('')}</tbody></table></div>
+    <td>${r.aylar.length?[...new Set(r.aylar.map(a=>a[0]))].map(m=>TMT_AY[m-1]).join(', '):'—'}</td><td>${PM?'':`<button class="chip" data-tmtdel="${i}" aria-label="${r.c.t} sil">Sil</button>`}</td></tr>`).join('')}</tbody></table></div>
    ${tmtGecmis(S,ay,TK)}
    <div id="tmtcal"></div>
-   <p class="note">Son ödenen: şirketin en son temettü yılı (kısmi yıl ise o yıl ödenenler). 2027 tahmini: Sonar hesabı, 2026 kârından ödenebilecek brüt temettü (şirket sayfasındaki Temettü bölümünde yöntem). Fiyat: son çeyrek sonu kapanışı. Bedelsiz ve bölünmeye göre düzeltilmiş pay başı tutarlar; lot sayın güncel pay adedine göredir. Yatırım tavsiyesi değildir.</p></div>
-   ${tmtHedef(S,ay)}`:`<div class="panel s12"><p class="note">Henüz hisse eklemedin. Yukarıdan hisse ve lot girerek başla.</p></div>`}</div>`;
+   <p class="note">Son ödenen: şirketin en son temettü yılı (kısmi yıl ise o yıl ödenenler). 2027 tahmini: Sonar hesabı, 2026 kârından ödenebilecek brüt temettü (şirket sayfasındaki Temettü bölümünde yöntem). Fiyat: ${PFV.son?'son kapanış (İş Yatırım, gecikmeli)':'son çeyrek sonu kapanışı'}. Bedelsiz ve bölünmeye göre düzeltilmiş pay başı tutarlar; lot sayın güncel pay adedine göredir. Yatırım tavsiyesi değildir.</p></div>
+   ${tmtHedef(S,ay)}`:`<div class="panel s12"><p class="note">${PM?'Portföyünde açık pozisyon yok.':'Henüz hisse eklemedin. Yukarıdan hisse ve lot girerek başla.'}</p></div>`}</div>`;
   // ödeme takvimi (son yıldaki ödeme aylarına göre; şirket kırılımı ipucu)
   if(S.some(r=>r.aylar.length)){const ayP=Array.from({length:12},()=>S.map((r,i)=>({t:r.c.t,col:tmtRenk(i),v:0})));S.forEach((r,i)=>r.aylar.forEach(([m,f])=>ayP[m-1][i].v+=r[kS]*f));const ayT=ayP.map(p=>p.reduce((a,x)=>a+x.v,0)),mx=Math.max(...ayT)||1;const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
     $('#tmtcal').innerHTML=`<h3 style="margin:16px 0 8px;font-size:15px">Ödeme takvimi · son yıla göre (${lb})</h3><div class="tmtcal">${ayT.map((v,i)=>{const k=v?TK.push(tmtKirilim(AYL[i]+' · '+lb,ayP[i]))-1:-1;return `<div class="tc"${k>=0?` data-tk="${k}"`:''}><div class="tb">${tmtSutun(ayP[i],mx,ay.gor==='sirket')}</div><b>${v?nf(v,0):''}</b><span>${TMT_AY[i]}</span></div>`}).join('')}</div><p class="note">Son temettü yılındaki ödeme tarihlerine göre; taksitli ödemelerde KAP bildirimindeki taksit tutarlarıyla bölündü (tutar yoksa eşit). ${S.filter(r=>r.L&&!r.aylar.length).length?'Ödeme tarihi kaydı olmayan: '+S.filter(r=>r.L&&!r.aylar.length).map(r=>r.c.t).join(', ')+'.':''}</p>`}
@@ -2478,7 +2642,8 @@ function renderTemettu(){document.documentElement.style.setProperty('--co','var(
   app.querySelectorAll('[data-htur]').forEach(b=>b.onclick=()=>{tmtAyarYaz(Object.assign(hOku(),{htur:b.dataset.htur}));render();$('#tmthedef')?.scrollIntoView({block:'start'})});
   app.querySelectorAll('[data-hesas]').forEach(b=>b.onclick=()=>{tmtAyarYaz(Object.assign(hOku(),{hesas:b.dataset.hesas}));render();$('#tmthedef')?.scrollIntoView({block:'start'})});
   const hf=$('#tmthf');if(hf)hf.onsubmit=e=>{e.preventDefault();tmtAyarYaz(hOku());render();$('#tmthedef')?.scrollIntoView({block:'start'})};
-  $('#tmtf').onsubmit=e=>{e.preventDefault();const q=$('#tmtt').value.trim().toUpperCase(),l=Math.floor(+$('#tmtn').value);const c=BY[q]||COS.find(x=>x.name.toLocaleUpperCase('tr').includes(q.toLocaleUpperCase('tr')));
+  app.querySelectorAll('[data-pftmt]').forEach(b=>b.onclick=()=>{pfAyarYaz({tmt:b.dataset.pftmt});render()});
+  if($('#tmtf'))$('#tmtf').onsubmit=e=>{e.preventDefault();const q=$('#tmtt').value.trim().toUpperCase(),l=Math.floor(+$('#tmtn').value);const c=BY[q]||COS.find(x=>x.name.toLocaleUpperCase('tr').includes(q.toLocaleUpperCase('tr')));
     if(!c){$('#tmtm').textContent='Hisse bulunamadı.';return}if(!(l>0)){$('#tmtm').textContent='Lot girin.';return}const a=tmtOku();const ix=a.findIndex(x=>x.t===c.t);if(ix>=0)a[ix].l+=l;else a.push({t:c.t,l});
     grpYukle(c.grp).catch(()=>{}).then(()=>kaydet(a))};
   app.querySelectorAll('.tmtlot').forEach(inp=>inp.onchange=()=>{const a=tmtOku(),v=Math.floor(+inp.value);if(v>0){a[+inp.dataset.i].l=v;kaydet(a)}});
@@ -2745,7 +2910,7 @@ function renderSide(){
   const el=$('#side');if(!el)return;const v=state.view;
   const secs=[];document.querySelectorAll('#app .hero, #app .panel').forEach((x,i)=>{if(PUB&&x.closest('.dev'))return;let t=x.classList.contains('hero')?'Özet':(x.querySelector('.ph h2')?.textContent||'').split(' · ')[0];if(!t)return;x.id=x.id||('s-'+i);secs.push([x.id,t]);if((v.startsWith('KARS-')||v.startsWith('YAZI-'))&&x.id==='ozsub')x.querySelectorAll('.subart h2').forEach((h,j)=>{h.id='kh-'+j;secs.push([h.id,'· '+h.textContent.split(':')[0]])})});secs.push(['macro','Makro çerçeve']);
   el.innerHTML=`<div class="brand"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><clipPath id="snc2"><rect x="3" y="3" width="58" height="58" rx="15"/></clipPath></defs><rect x="3" y="3" width="58" height="58" rx="15" fill="#0B2545"/><g clip-path="url(#snc2)" fill="none" stroke="#fff" stroke-width="2.5" opacity=".2"><circle cx="12" cy="52" r="14"/><circle cx="12" cy="52" r="27"/><circle cx="12" cy="52" r="40"/></g><rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/><path stroke="#fff" fill="none" stroke-width="2.5" stroke-linecap="round" d="M20 33V50M32 26V50"/><rect x="16.5" y="38" width="7" height="8" rx="2" fill="#fff"/><rect x="28.5" y="30" width="7" height="12" rx="2" fill="#fff"/><path stroke="#19C3B1" fill="none" stroke-width="2.5" stroke-linecap="round" d="M44 14V50"/><rect x="40" y="19" width="8" height="20" rx="2" fill="#19C3B1"/></svg><div><b>sonar</b></div><button class="mclose" id="mclose" type="button" aria-label="Menüyü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <nav><button class="sl" data-v="GIRIS" aria-current="${v==='GIRIS'}">Ana sayfa</button><button class="sl" data-v="HISSE" aria-current="${v==='HISSE'}">Hisse</button>${PASIF.has('FON')?'':`<button class="sl" data-v="FON" aria-current="${v==='FON'||v.startsWith('FON-')}">Fon</button>`}${PASIF.has('ABD')?'':`<button class="sl" data-v="ABD" aria-current="${v==='ABD'||v.startsWith('ABD-')}">ABD</button>`}<button class="sl" data-v="HABERLER" aria-current="${v.startsWith('HABER')}">Haberler</button>${BESOK()?`<button class="sl" data-v="BES" aria-current="${v==='BES'}">BES fonlarım</button>`:''}<button class="sl" data-v="TEMETTU" aria-current="${v==='TEMETTU'}">Temettü hesapla</button><button class="sl" data-v="DUYURU" aria-current="${v==='DUYURU'}">SPK ve Borsa İstanbul</button><button class="sl" data-v="OZET" aria-current="${v.startsWith('OZET')}">Dönem özetleri</button></nav>
+  <nav><button class="sl" data-v="GIRIS" aria-current="${v==='GIRIS'}">Ana sayfa</button><button class="sl" data-v="HISSE" aria-current="${v==='HISSE'}">Hisse</button>${PASIF.has('FON')?'':`<button class="sl" data-v="FON" aria-current="${v==='FON'||v.startsWith('FON-')}">Fon</button>`}${PASIF.has('ABD')?'':`<button class="sl" data-v="ABD" aria-current="${v==='ABD'||v.startsWith('ABD-')}">ABD</button>`}<button class="sl" data-v="HABERLER" aria-current="${v.startsWith('HABER')}">Haberler</button>${BESOK()?`<button class="sl" data-v="BES" aria-current="${v==='BES'}">BES fonlarım</button>`:''}<button class="sl" data-v="PORTFOY" aria-current="${v==='TEMETTU'||v.startsWith('PORTFOY')}">Portföy takip</button><button class="sl" data-v="DUYURU" aria-current="${v==='DUYURU'}">SPK ve Borsa İstanbul</button><button class="sl" data-v="OZET" aria-current="${v.startsWith('OZET')}">Dönem özetleri</button></nav>
   ${sideCos(v)}
   <div><h5>Görünümler</h5><nav>${KARS.map(K=>`<button class="sl" data-v="KARS-${K.id}" aria-current="${v==='KARS-'+K.id}"><i class="dot" style="background:${BY[K.a].color}"></i>${K.a}–${K.b} ${K.p.slice(0,4)}/${+K.p.slice(5,7)}<small>yazı</small></button>`).join('')}<button class="sl" data-v="KARSILASTIR" aria-current="${v==='KARSILASTIR'}">Karşılaştır</button><button class="sl dev" data-v="DENETIM" aria-current="${v==='DENETIM'}">Veri denetimi</button></nav></div>
   <div><h5>Bu sayfada</h5><nav class="sec">${secs.map(([id,t])=>`<a href="#${id}" data-sec="${id}">${esc(t)}</a>`).join('')}</nav></div>`;
@@ -3294,7 +3459,7 @@ function renderAbd(t){const S=ABDC[t];if(!S){app.innerHTML=`<section class="home
   app.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{state.abdmix=b.dataset.mx;const y=scrollY;renderAbd(t);scrollTo(0,y)});app.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{state.abdmod=b.dataset.md;const y=scrollY;renderAbd(t);scrollTo(0,y)});
   if(!ABDV)abdYukle();abdBind(app)}
 
-function render(){fxOff();if(pasif(state.view)){go('GIRIS',{replace:1});return}const v=state.view;{const gg=gerekGrup(v);if(gg.length){app.innerHTML='<section class="home-hero"><p class="note">Yükleniyor…</p></section>';Promise.all(gg.map(grpYukle)).then(()=>{if(state.view===v){render();setMeta()}}).catch(()=>{if(state.view===v)app.innerHTML='<section class="home-hero"><h1>Veri yüklenemedi</h1><p>Bağlantıyı kontrol edip sayfayı yenileyin.</p></section>'});return}}const _mc=$('#macro');if(_mc)_mc.hidden=(v==='BES'||(v==='GIRIS'&&!(PASIF.has('FON')&&PASIF.has('ABD')))||v==='FON'||v.startsWith('FON-')||v==='ABD'||v.startsWith('ABD-'));if(v==='GIRIS')(PASIF.has('FON')&&PASIF.has('ABD')?renderHome():renderGiris());else if(v==='ABD')renderAbdIndex();else if(v.startsWith('ABD-'))renderAbd(v.slice(4));else if(v==='HISSE')renderHome();else if(v==='BES')renderBes();else if(v==='FON')renderFonIndex();else if(v.startsWith('FON-'))renderFon(v.slice(4));else if(v==='HABERLER'||v.startsWith('HABERLER-'))renderHaberler(v.split('-')[1]||'');else if(v.startsWith('HABER-'))renderHaber(v.split('-')[1],v.split('-')[2]);else if(v==='OZET')renderOzetIndex();else if(v.startsWith('KARS-'))renderKars(v.slice(5));else if(v.startsWith('YAZI-'))renderYazi(v.slice(5));else if(v.startsWith('OZET-'))renderOzet(v.slice(5,v.length).split('-')[0],v.slice(5).split('-').slice(1).join('-'));else if(v==='KARSILASTIR')renderCompare();else if(v==='DUYURU')renderDuyurular();else if(v==='HAKKINDA')renderHakkinda();else if(v==='TEMETTU')renderTemettu();else if(v.startsWith('SEKTOR-'))renderSector(v.slice(7));else if(v==='DENETIM')(PUB?renderHome():renderAudit());else{renderCompany(BY[v]);if(!PASIF.has('FON'))fonKutu(v)}renderSide();if(document.documentElement.dataset.push)pushSync()}
+function render(){fxOff();if(pasif(state.view)){go('GIRIS',{replace:1});return}const v=state.view;{const gg=gerekGrup(v);if(gg.length){app.innerHTML='<section class="home-hero"><p class="note">Yükleniyor…</p></section>';Promise.all(gg.map(grpYukle)).then(()=>{if(state.view===v){render();setMeta()}}).catch(()=>{if(state.view===v)app.innerHTML='<section class="home-hero"><h1>Veri yüklenemedi</h1><p>Bağlantıyı kontrol edip sayfayı yenileyin.</p></section>'});return}}const _mc=$('#macro');if(_mc)_mc.hidden=(v==='BES'||(v==='GIRIS'&&!(PASIF.has('FON')&&PASIF.has('ABD')))||v==='FON'||v.startsWith('FON-')||v==='ABD'||v.startsWith('ABD-'));if(v==='GIRIS')(PASIF.has('FON')&&PASIF.has('ABD')?renderHome():renderGiris());else if(v==='ABD')renderAbdIndex();else if(v.startsWith('ABD-'))renderAbd(v.slice(4));else if(v==='HISSE')renderHome();else if(v==='BES')renderBes();else if(v==='FON')renderFonIndex();else if(v.startsWith('FON-'))renderFon(v.slice(4));else if(v==='HABERLER'||v.startsWith('HABERLER-'))renderHaberler(v.split('-')[1]||'');else if(v.startsWith('HABER-'))renderHaber(v.split('-')[1],v.split('-')[2]);else if(v==='OZET')renderOzetIndex();else if(v.startsWith('KARS-'))renderKars(v.slice(5));else if(v.startsWith('YAZI-'))renderYazi(v.slice(5));else if(v.startsWith('OZET-'))renderOzet(v.slice(5,v.length).split('-')[0],v.slice(5).split('-').slice(1).join('-'));else if(v==='KARSILASTIR')renderCompare();else if(v==='DUYURU')renderDuyurular();else if(v==='HAKKINDA')renderHakkinda();else if(v==='TEMETTU')renderTemettu();else if(v==='PORTFOY')renderPortfoy();else if(v==='PORTFOY-ISLEM')renderPortfoyIslem();else if(v.startsWith('SEKTOR-'))renderSector(v.slice(7));else if(v==='DENETIM')(PUB?renderHome():renderAudit());else{renderCompany(BY[v]);if(!PASIF.has('FON'))fonKutu(v)}renderSide();if(document.documentElement.dataset.push)pushSync()}
 /* mobilde kaydırırken adres çubuğu açılıp kapanınca yalnız yükseklik değişir: o durumda sayfa yeniden çizilmez (aksi halde içerik zıplıyordu). Yalnız genişlik değişince (döndürme, pencere) çizilir. */
 let rT,rW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rW)<2)return;rW=innerWidth;clearTimeout(rT);rT=setTimeout(render,200)});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.brand'))go('GIRIS')});
