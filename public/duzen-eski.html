@@ -825,7 +825,7 @@ const HSP=(()=>{
     if(m.includes('signup')||m.includes('not allowed')||m.includes('not found')||m.includes('otp_disabled'))return 'Bu e-posta kapalı beta listesinde yok. Sonar şu an yalnız davetlilere açık.';
     return 'Bağlantı gönderilemedi ('+r.durum+'). Biraz sonra yeniden dene.';
   }
-  async function cikis(){const t=await token();if(t)await istek('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{});ot=null;kul=null;kaydet()}
+  async function cikis(){const t=await token();if(t)await istek('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{});ot=null;kul=null;hazir=false;zaman=null;kaydet()}
   async function sil(){const r=await rest('rpc/hesabi_sil',{method:'POST',body:'{}'});if(!r.ok)throw new Error('silinemedi ('+r.durum+')');ot=null;kul=null;kaydet()}
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function ciz(){
@@ -840,7 +840,7 @@ const HSP=(()=>{
       document.head.appendChild(st);k=document.createElement('div');k.id='hsp';document.body.appendChild(k);
       k.addEventListener('click',olay);k.addEventListener('submit',e=>{e.preventDefault();gonder()});
     }
-    const ic=kul?`<b>Hesabım</b><div>${esc(kul.email||'')}</div><p class="hs-n">Kapalı beta. Portföyün ve izleme listen yakında hesabına kaydedilecek; şimdilik yalnız e-posta adresin kayıtlı.</p>
+    const ic=kul?`<b>Hesabım</b><div>${esc(kul.email||'')}</div><p class="hs-n">Kapalı beta. Portföy Takip kayıtların ve favorilerin hesabına kaydediliyor; başka cihazdan girince aynısını görürsün.${zaman?` Son eşitleme ${zaman.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}.`:''}</p>
 <div class="hs-b"><button type="button" data-hs="cikis">Çıkış yap</button><button type="button" class="hs-sil" data-hs="sil">Hesabı sil</button></div>`
       :`<b>Sonar hesabı · kapalı beta</b><form><input type="email" required autocomplete="email" placeholder="e-posta adresin" aria-label="E-posta"><div class="hs-b"><button class="hs-ok">Giriş bağlantısı gönder</button></div></form>
 <p class="hs-n">Parola yok: e-postana tek kullanımlık bir giriş bağlantısı gelir. Şimdilik yalnız davetliler.</p>`;
@@ -853,9 +853,36 @@ const HSP=(()=>{
     else if(n==='cikis'){await cikis();mesaj='Çıkış yapıldı.';ciz()}
     else if(n==='sil'){if(!confirm('Hesabın ve hesaba kayıtlı her şey kalıcı olarak silinsin mi?'))return;try{await sil();mesaj='Hesabın silindi.'}catch(x){mesaj='Hesap silinemedi. Biraz sonra yeniden dene.'}ciz()}
   }
-  async function baslat(){if(ls(BL)!=='1')return;ciz();if(ot){kul=await kullanici().catch(()=>null);if(!kul&&!ot&&mesaj==='Giriş yapıldı.')mesaj='Oturum doğrulanamadı. Yeniden giriş yap.';ciz()}}
+  /* Eşitleme (geçiş 6. adım): portföy (sonar_portfoy + sonar_pf_ayar → portfoyler.veri, tek satır "Portföyüm") ve favoriler (sonar-fav → izleme).
+     Bir cihazda ilk girişte yerel ile hesap birleşir (işlem kimliğine göre, hiçbir kayıt silinmez); sonra hesap esastır: açılışta hesaptan okunur,
+     her değişiklik hesaba yazılır. Yazılamazsa (çevrimdışı) "kirli" kalır, sonraki açılışta yine birleştirilir. */
+  const PK='sonar_portfoy',PA='sonar_pf_ayar',FK='sonar-fav',KIR='sonar-esit-kirli',PAD='Portföyüm';let hazir=false,zaman=null,gec=null;
+  const js=(k,d)=>{try{return JSON.parse(ls(k)||'null')??d}catch(e){return d}};
+  const yerel=()=>{const p=js(PK,{});return {v:1,i:Array.isArray(p.i)?p.i:[],ayar:js(PA,{})||{}}};
+  const anah=x=>x&&x.id?x.id:JSON.stringify(x);
+  const birles=(A,B)=>{const M=new Map();[...A,...B].forEach(x=>{if(x&&!M.has(anah(x)))M.set(anah(x),x)});return [...M.values()]};
+  async function pfAl(){const r=await rest('portfoyler?select=veri&ad=eq.'+encodeURIComponent(PAD));if(!r.ok)throw new Error('portföy okunamadı');return r.j&&r.j[0]?r.j[0].veri:null}
+  async function pfVer(v){const r=await rest('portfoyler?on_conflict=kullanici,ad',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({ad:PAD,veri:v,guncellendi:new Date().toISOString()})});if(!r.ok)throw new Error('portföy yazılamadı')}
+  async function izAl(){const r=await rest('izleme?select=kod');if(!r.ok)throw new Error('izleme okunamadı');return (r.j||[]).map(x=>x.kod)}
+  async function izVer(L){const S=await izAl(),ek=L.filter(k=>!S.includes(k)&&/^[A-Z0-9]{3,8}$/.test(k)),cik=S.filter(k=>!L.includes(k));
+    if(ek.length){const r=await rest('izleme?on_conflict=kullanici,kod',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(ek.map(kod=>({kod})))});if(!r.ok)throw new Error('izleme yazılamadı')}
+    if(cik.length){const r=await rest('izleme?kod=in.('+cik.join(',')+')',{method:'DELETE'});if(!r.ok)throw new Error('izleme silinemedi')}}
+  async function esitle(){
+    if(!kul)return;const bay='sonar-esit-'+kul.id,ilk=ls(bay)!=='1'||ls(KIR)==='1',once=JSON.stringify([yerel(),js(FK,[])]);
+    const S=await pfAl(),L=yerel();let v;
+    if(ilk||!S){v={v:1,i:birles(S&&S.i||[],L.i),ayar:Object.assign({},S&&S.ayar||{},L.ayar)};await pfVer(v)}else v=S;
+    const F=await izAl(),Fl=js(FK,[]);let f=F;if(ilk){f=[...new Set([...F,...(Array.isArray(Fl)?Fl:[])])];await izVer(f)}
+    ls(PK,JSON.stringify({v:1,i:v.i||[]}));ls(PA,JSON.stringify(v.ayar||{}));ls(FK,JSON.stringify(f));ls(bay,'1');ls(KIR,null);hazir=true;zaman=new Date();
+    if(once!==JSON.stringify([yerel(),js(FK,[])])&&typeof render==='function')try{render()}catch(e){}
+  }
+  function degisti(){   // pfYaz, pfAyarYaz, favSet çağırır
+    if(!ot)return;ls(KIR,'1');if(!hazir||!kul)return;clearTimeout(gec);
+    gec=setTimeout(async()=>{try{await pfVer(yerel());await izVer(js(FK,[]).filter(k=>typeof k==='string'));ls(KIR,null);zaman=new Date()}catch(e){}if(acik)ciz()},800);
+  }
+  async function baslat(){if(!ot&&ls(BL)!=='1')return;if(ls(BL)==='1')ciz();if(ot){kul=await kullanici().catch(()=>null);if(!kul&&!ot&&mesaj==='Giriş yapıldı.')mesaj='Oturum doğrulanamadı. Yeniden giriş yap.';
+    if(kul)try{await esitle()}catch(e){mesaj=mesaj||'Hesapla eşitleme şu an yapılamadı; değişiklikler bu cihazda duruyor.'}if(ls(BL)==='1')ciz()}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',baslat);else setTimeout(baslat,0);
-  return {kullanici,rest,token,acik:()=>!!ot};
+  return {kullanici,rest,token,acik:()=>!!ot,degisti};
 })();
 const app=$('#app');
 function legendHTML(k){return Object.keys(PROV).filter(p=>!k||k[p]).map(p=>`<span><i class="sw ${p==='na'?'na':''}" style="${p==='na'?'':'background:'+PROV[p][1]}"></i>${PROV[p][0]}${k?` <b class="mono">${k[p]}</b>`:''}</span>`).join('')}
@@ -2045,7 +2072,7 @@ function yaziLinks(g){const Y=(DATA.yazilar||[]).filter(y=>(y.sektor===g)&&!(PUB
   return `<div class="panel s12 yzl"><div class="ph"><h2>Sektör yazıları</h2></div><div class="nwl-l">${Y.map(y=>`<button class="nwl-i" data-go="YAZI-${esc(y.id)}"><span class="eyebrow">${esc(y.date||'')} · ${esc(y.tur||'İnceleme')}</span><b>${esc(y.title)}</b><span>${esc(y.headline||'')}</span></button>`).join('')}</div></div>`}
 /* ---------- favoriler · yan menü ---------- */
 function favGet(){try{const x=JSON.parse(localStorage.getItem('sonar-fav')||'[]');return Array.isArray(x)?x.filter(t=>BY[t]):[]}catch(e){return []}}
-function favSet(a){try{localStorage.setItem('sonar-fav',JSON.stringify(a))}catch(e){}}
+function favSet(a){try{localStorage.setItem('sonar-fav',JSON.stringify(a))}catch(e){}HSP.degisti()}
 const coShort=c=>c.name.replace(' Emeklilik','').replace(' Akrilik','');
 function accGet(){try{const x=JSON.parse(localStorage.getItem('sonar-acc')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function accSet(a){try{localStorage.setItem('sonar-acc',JSON.stringify(a))}catch(e){}}
@@ -2524,9 +2551,9 @@ function tmtHedef(S,ay){const brut=ay.esas==='brut',lb=brut?'brüt':'net';const 
 const PF_K='sonar_portfoy',PF_AK='sonar_pf_ayar',PF_RAW='https://raw.githubusercontent.com/cagriakkoc-dev/sonar/main/public/veri/fiyat/';
 const PFV={son:undefined,g:{},bek:{}};
 function pfOku(){try{const o=JSON.parse(localStorage.getItem(PF_K)||'{}');return Array.isArray(o.i)?o.i.filter(x=>x&&BY[x.t]&&(x.k==='al'||x.k==='sat')&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&x.l>0&&x.f>=0):[]}catch(e){return []}}
-function pfYaz(a){try{localStorage.setItem(PF_K,JSON.stringify({v:1,i:a}))}catch(e){}}
+function pfYaz(a){try{localStorage.setItem(PF_K,JSON.stringify({v:1,i:a}))}catch(e){}HSP.degisti()}
 function pfAyar(){let a={};try{a=JSON.parse(localStorage.getItem(PF_AK)||'{}')||{}}catch(e){}return {tmt:a.tmt==='elle'?'elle':'pf',sat:a.sat===true}}
-function pfAyarYaz(p){const a=Object.assign(pfAyar(),p);try{localStorage.setItem(PF_AK,JSON.stringify(a))}catch(e){}return a}
+function pfAyarYaz(p){const a=Object.assign(pfAyar(),p);try{localStorage.setItem(PF_AK,JSON.stringify(a))}catch(e){}HSP.degisti();return a}
 const pfBugun=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
 const pfTr=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—';
 const pfTL=(v,d=0)=>v==null||isNaN(v)?'—':nf(v,d)+' TL';
@@ -2560,7 +2587,7 @@ function pfHesap(I){const T=[...new Set(I.map(x=>x.t))];const R=T.map(t=>pfAkis(
     fiyatYok:ac.filter(r=>!r.F).map(r=>r.t),sonGun:ac.map(r=>r.F?.d).filter(Boolean).sort().at(-1)||null}}
 /* üst başlık ve sekmeler */
 function pfBas(v){const S=[['PORTFOY','Özet'],['PORTFOY-ISLEM','İşlemler'],['TEMETTU','Temettü']];
-  return `<section class="home-hero pfhero"><div class="eyebrow">Sonar · araç</div><h1>Portföy <em>takip</em></h1><p>Alım ve satımlarını gir; güncel değeri, kâr/zararı, aldığın temettüleri ve dağılımı Sonar hesaplasın. Bedelsiz ve temettüler otomatik işlenir. Veriler yalnız bu tarayıcıda saklanır.</p>
+  return `<section class="home-hero pfhero"><div class="eyebrow">Sonar · araç</div><h1>Portföy <em>takip</em></h1><p>Alım ve satımlarını gir; güncel değeri, kâr/zararı, aldığın temettüleri ve dağılımı Sonar hesaplasın. Bedelsiz ve temettüler otomatik işlenir. ${HSP.acik()?'Hesabına giriş yaptığın için kayıtların hesabına da kaydedilir; başka cihazdan girince aynısını görürsün.':'Veriler yalnız bu tarayıcıda saklanır.'}</p>
   <nav class="pftab" aria-label="Portföy bölümleri">${S.map(([k,l])=>`<a href="${pathOf(k)}" data-go="${k}" aria-current="${v===k?'page':'false'}">${l}</a>`).join('')}</nav></section>`}
 const PF_PAL=['#2f6fd6','#d58a20','#3fb37f','#bf4f74','#7a67bd','#4aa8c9','#a3a948','#e07b39','#8d6e63','#5c7cfa','#e0567a','#3fb8af'];
 function pfHalka(R,baslik){const T=R.reduce((a,x)=>a+x.v,0);if(!T)return '';const C=60,r=58,rw=15;let a0=-Math.PI/2,p='';
