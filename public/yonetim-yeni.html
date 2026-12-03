@@ -37,6 +37,7 @@ a{color:var(--muted);font-size:13px}
   <label for="e">Sonar hesabının e-postası</label>
   <input type="email" id="e" autocomplete="email" required autofocus>
   <button id="b">Giriş bağlantısı gönder</button>
+  <button type="button" id="gg" style="display:none;margin-top:8px;background:transparent;color:var(--fg);border:1px solid var(--line)">Google ile giriş</button>
   <div class="msg" id="m" role="status"></div>
   <p style="margin:14px 0 0"><a href="/">← Siteye dön</a></p>
 </form>
@@ -53,9 +54,10 @@ let ilkMesaj='';
 const h=new URLSearchParams((location.hash||'').slice(1));
 if(h.get('access_token')||h.get('error')){
   if(h.get('access_token')){ot={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()/1e3+(+h.get('expires_in')||3600)};kaydet()}
-  else ilkMesaj=h.get('error_code')==='otp_expired'?'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı iste.':'Giriş tamamlanamadı: '+(h.get('error_description')||h.get('error'));
+  else ilkMesaj=/signup/i.test(h.get('error_description')||'')?'Bu hesabın e-postası kapalı beta listesinde yok.':h.get('error_code')==='otp_expired'?'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı iste.':'Giriş tamamlanamadı: '+(h.get('error_description')||h.get('error'));
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
+fetch(URL_+'/auth/v1/settings',{headers:{apikey:KEY}}).then(r=>r.json()).then(j=>{if(j&&j.external&&j.external.google){const g=document.getElementById('gg');g.style.display='';g.style.width='100%';g.onclick=()=>location.href=URL_+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+'/yonetim-yeni')}}).catch(()=>{});   // Google girişi Supabase'de açıksa
 async function istek(yol,o={}){const r=await fetch(URL_+yol,{...o,headers:{apikey:KEY,'Content-Type':'application/json',...(o.headers||{})}});let j=null;try{j=await r.json()}catch(e){}return {ok:r.ok,durum:r.status,j}}
 async function token(){
   if(!ot)return null;if(ot.exp-60>Date.now()/1e3)return ot.at;

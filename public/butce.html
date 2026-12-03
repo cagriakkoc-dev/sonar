@@ -45,6 +45,7 @@ a{color:var(--muted)}
   <p class="not">Yalnız yönetici. Sonar hesabının e-postasına giriş bağlantısı gelir.</p>
   <input type="email" id="ep" autocomplete="email" required placeholder="e-posta">
   <button id="gb">Giriş bağlantısı gönder</button>
+  <button type="button" id="gg" style="display:none;margin-top:8px;background:transparent;color:var(--fg);border:1px solid var(--line)">Google ile giriş</button>
   <p id="gm" class="not" role="status"></p>
   <p class="not"><a href="/">← Siteye dön</a></p>
 </form>
@@ -100,7 +101,8 @@ let ot=null;try{ot=JSON.parse(ls(LS)||'null')}catch(e){}
 const kaydet=()=>ls(LS,ot?JSON.stringify(ot):null);let ilk='';
 const h=new URLSearchParams((location.hash||'').slice(1));
 if(h.get('access_token')||h.get('error')){if(h.get('access_token')){ot={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()/1e3+(+h.get('expires_in')||3600)};kaydet()}
-  else ilk=h.get('error_code')==='otp_expired'?'Bağlantının süresi dolmuş. Yeni bağlantı iste.':'Giriş tamamlanamadı.';try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  else ilk=/signup/i.test(h.get('error_description')||'')?'Bu hesabın e-postası kapalı beta listesinde yok.':h.get('error_code')==='otp_expired'?'Bağlantının süresi dolmuş. Yeni bağlantı iste.':'Giriş tamamlanamadı.';try{history.replaceState(null,'',location.pathname)}catch(e){}}
+fetch(URL_+'/auth/v1/settings',{headers:{apikey:KEY}}).then(r=>r.json()).then(j=>{if(j&&j.external&&j.external.google){const g=document.getElementById('gg');g.style.display='';g.style.width='100%';g.onclick=()=>location.href=URL_+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+'/butce')}}).catch(()=>{});   // Google girişi Supabase'de açıksa
 async function istek(yol,o={}){const r=await fetch(URL_+yol,{...o,headers:{apikey:KEY,'Content-Type':'application/json',...(o.headers||{})}});let j=null;try{j=await r.json()}catch(e){}return {ok:r.ok,durum:r.status,j}}
 async function token(){if(!ot)return null;if(ot.exp-60>Date.now()/1e3)return ot.at;
   const r=await istek('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ot.rt})});

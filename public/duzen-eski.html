@@ -790,12 +790,14 @@ const HSP=(()=>{
   const URL_='https://orlkjosnipauagkjedmc.supabase.co',KEY='sb_publishable_Ucd2ut4W7dUcm2UaHMCBTA_E3RLNdUQ',LS='sonar-oturum',BL='sonar-beta';
   const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   try{const u=new URLSearchParams(location.search);if(u.get('beta')==='1')ls(BL,'1');if(u.get('beta')==='0'){ls(BL,null);ls(LS,null)}}catch(e){}
-  let ot=null,kul=null,mesaj='',acik=false;try{ot=JSON.parse(ls(LS)||'null')}catch(e){}
+  let ot=null,kul=null,mesaj='',acik=false,gg;   // gg: Supabase'de Google girişi açık mı (yonet.py kur; GOOGLE_CLIENT_ID/SECRET)
+  const donus=()=>location.origin+(location.pathname.startsWith('/yonetim')?location.pathname:'/?beta=1');
+  try{ot=JSON.parse(ls(LS)||'null')}catch(e){}
   const kaydet=()=>ls(LS,ot?JSON.stringify(ot):null);
   const h=new URLSearchParams((location.hash||'').slice(1));
   if(h.get('access_token')||h.get('error')||h.get('error_description')){
     if(h.get('access_token')){ot={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()/1e3+(+h.get('expires_in')||3600)};kaydet();mesaj='Giriş yapıldı.'}
-    else mesaj=h.get('error_code')==='otp_expired'?'Giriş bağlantısının süresi dolmuş ya da bağlantı daha önce kullanılmış. Yeni bağlantı iste.':'Giriş tamamlanamadı: '+(h.get('error_description')||h.get('error'));
+    else mesaj=/signup/i.test(h.get('error_description')||'')?'Bu hesabın e-postası kapalı beta listesinde yok. Sonar şu an yalnız davetlilere açık.':h.get('error_code')==='otp_expired'?'Giriş bağlantısının süresi dolmuş ya da bağlantı daha önce kullanılmış. Yeni bağlantı iste.':'Giriş tamamlanamadı: '+(h.get('error_description')||h.get('error'));
     acik=true;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}
   }
   async function istek(yol,o={}){
@@ -818,7 +820,7 @@ const HSP=(()=>{
     return istek('/rest/v1/'+yol,{...o,headers:{Authorization:'Bearer '+t,...(o.headers||{})}});
   }
   async function baglanti(e){
-    const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+(location.pathname.startsWith('/yonetim')?location.pathname:'/?beta=1')),{method:'POST',body:JSON.stringify({email:e,create_user:false})});
+    const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(donus()),{method:'POST',body:JSON.stringify({email:e,create_user:false})});
     if(r.ok)return 'Giriş bağlantısı '+e+' adresine gönderildi. E-postandaki bağlantıya bu tarayıcıda dokun.';
     const m=JSON.stringify(r.j||'').toLowerCase();
     if(r.durum===429||m.includes('rate'))return 'Çok sık denendi. Birkaç dakika sonra yeniden dene.';
@@ -842,14 +844,16 @@ const HSP=(()=>{
     }
     const ic=kul?`<b>Hesabım</b><div>${esc(kul.email||'')}</div><p class="hs-n">Kapalı beta. Portföy Takip kayıtların ve favorilerin hesabına kaydediliyor; başka cihazdan girince aynısını görürsün.${zaman?` Son eşitleme ${zaman.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}.`:''}</p>
 <div class="hs-b"><button type="button" data-hs="cikis">Çıkış yap</button><button type="button" class="hs-sil" data-hs="sil">Hesabı sil</button></div>`
-      :`<b>Sonar hesabı · kapalı beta</b><form><input type="email" required autocomplete="email" placeholder="e-posta adresin" aria-label="E-posta"><div class="hs-b"><button class="hs-ok">Giriş bağlantısı gönder</button></div></form>
+      :`<b>Sonar hesabı · kapalı beta</b><form><input type="email" required autocomplete="email" placeholder="e-posta adresin" aria-label="E-posta"><div class="hs-b"><button class="hs-ok">Giriş bağlantısı gönder</button>${gg?'<button type="button" data-hs="google">Google ile giriş</button>':''}</div></form>
 <p class="hs-n">Parola yok: e-postana tek kullanımlık bir giriş bağlantısı gelir. Şimdilik yalnız davetliler.</p>`;
+    if(!kul&&gg===undefined){gg=false;istek('/auth/v1/settings').then(r=>{gg=!!(r.ok&&r.j&&r.j.external&&r.j.external.google);if(gg&&acik)ciz()}).catch(()=>{})}
     k.innerHTML=`<button type="button" class="hs-d" data-hs="ac" aria-expanded="${acik}">${kul?'Hesabım':'Giriş'} · beta</button>`+(acik?`<div class="hs-p" role="dialog" aria-label="Sonar hesabı">${ic}${mesaj?`<p class="hs-m" role="status">${esc(mesaj)}</p>`:''}</div>`:'');
   }
   async function gonder(){const i=document.querySelector('#hsp input');if(!i||!i.value)return;mesaj='Gönderiliyor…';ciz();mesaj=await baglanti(i.value.trim().toLowerCase()).catch(()=>'Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.');ciz()}
   async function olay(e){
     const b=e.target.closest('[data-hs]');if(!b)return;const n=b.dataset.hs;
     if(n==='ac'){acik=!acik;if(!acik)mesaj='';ciz()}
+    else if(n==='google')location.href=URL_+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(donus());
     else if(n==='cikis'){await cikis();mesaj='Çıkış yapıldı.';ciz()}
     else if(n==='sil'){if(!confirm('Hesabın ve hesaba kayıtlı her şey kalıcı olarak silinsin mi?'))return;try{await sil();mesaj='Hesabın silindi.'}catch(x){mesaj='Hesap silinemedi. Biraz sonra yeniden dene.'}ciz()}
   }
