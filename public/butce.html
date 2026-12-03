@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sonar · Bütçe</title>
+<link rel="icon" href="/marka/favicon.svg">
+<!-- Bütçe (3 Ara 2026): yalnız yöneticinin gördüğü gider/gelir takibi. Sayfada rakam yok; rakamlar Supabase'de
+     butce_sabit / butce_kalem tablolarında, satır kuralı "yalnız yönetici" (supabase/sema.sql). Oturum açık siteyle ortak. -->
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--line:#d8dee8;--fg:#121a26;--muted:#5a6678;--accent:#0B2545;--teal:#19C3B1;--err:#c2410c;--ok:#15803d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141c;--panel:#151c27;--line:#273243;--fg:#e7ecf3;--muted:#8a97aa;--accent:#7cc4ff;--err:#ff7d6e;--ok:#4ade80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 12px}
+.ust{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.kutu{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kart small{color:var(--muted);display:block}.kart b{font-size:22px;display:block}.kart span{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px}td.s,th.s{text-align:right;font-variant-numeric:tabular-nums}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);min-width:0}
+input[type=number]{width:100px}
+button{font:inherit;font-weight:600;padding:7px 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#0f141c}}
+button.hafif{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;padding:4px 8px}
+.form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.not{color:var(--muted);font-size:13px;margin:8px 0 0}.err{color:var(--err)}.ok{color:var(--ok)}
+.gider{color:var(--err)}.gelir{color:var(--ok)}
+.bar{height:8px;border-radius:4px;background:var(--err);display:inline-block;vertical-align:middle}.bar.g{background:var(--ok)}
+#giris{max-width:380px;margin:20vh auto}
+#giris input{width:100%;margin:8px 0 14px}#giris button{width:100%}
+.tablo{overflow-x:auto}
+a{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<p id="sp" class="not" style="text-align:center;margin-top:30vh">Açılıyor…</p>
+<form id="giris" class="kutu" style="display:none">
+  <h1>Sonar · Bütçe</h1>
+  <p class="not">Yalnız yönetici. Sonar hesabının e-postasına giriş bağlantısı gelir.</p>
+  <input type="email" id="ep" autocomplete="email" required placeholder="e-posta">
+  <button id="gb">Giriş bağlantısı gönder</button>
+  <p id="gm" class="not" role="status"></p>
+  <p class="not"><a href="/">← Siteye dön</a></p>
+</form>
+<div id="uyg" style="display:none">
+  <div class="ust"><h1>Sonar · Bütçe</h1>
+    <div><label class="not" for="ay">Ay </label><input type="month" id="ay"> <a href="/yonetim-yeni" class="not">Panel</a></div></div>
+  <div class="kartlar" id="ozet"></div>
+  <div class="kutu"><h2>Bu ayın kalemleri</h2><div class="tablo"><table id="kalemler"></table></div>
+    <p class="not">Tutarlar girildiği para biriminde; TL karşılığı o ayın ortalama kuruyla (TCMB, Sonar makro verisi). Yıllık kalemler aylığa bölünür.</p>
+    <form class="form" id="kf"><b>Bu aya kalem ekle:</b>
+      <select id="kt"><option value="gider">Gider</option><option value="gelir">Gelir</option></select>
+      <input id="ks" placeholder="sağlayıcı (ör. Anthropic API, Google reklam)" required style="flex:1 1 200px">
+      <input id="kk" placeholder="kategori" list="kategoriler" style="width:130px">
+      <input id="ka" type="number" step="0.01" min="0" placeholder="tutar" required>
+      <select id="kp"><option>USD</option><option>TRY</option><option>EUR</option></select>
+      <input id="kn" placeholder="açıklama" style="flex:1 1 160px">
+      <button>Ekle</button></form>
+  </div>
+  <div class="kutu"><h2>Sabit kalemler (her ay tekrar eder)</h2><div class="tablo"><table id="sabitler"></table></div>
+    <form class="form" id="sf"><b>Sabit kalem ekle:</b>
+      <select id="st"><option value="gider">Gider</option><option value="gelir">Gelir</option></select>
+      <input id="ss" placeholder="sağlayıcı" required style="flex:1 1 180px">
+      <input id="sk" placeholder="kategori" list="kategoriler" style="width:130px">
+      <input id="sa" type="number" step="0.01" min="0" placeholder="tutar" required>
+      <select id="sp2"><option>USD</option><option>TRY</option><option>EUR</option></select>
+      <select id="sy"><option value="aylik">aylık</option><option value="yillik">yıllık</option></select>
+      <input id="sb" type="month" title="başlangıç ayı">
+      <button>Ekle</button></form>
+    <datalist id="kategoriler"><option>altyapı</option><option>yapay zekâ</option><option>içerik</option><option>pazarlama</option><option>hukuk</option><option>reklam geliri</option><option>premium geliri</option></datalist>
+  </div>
+  <div class="kutu"><h2>Son 12 ay</h2><div class="tablo"><table id="gecmis"></table></div></div>
+  <div class="kutu"><h2>Fiyatlandırma hesabı (iç hesap)</h2>
+    <div class="form">
+      <label>Premium fiyatı (TL/ay) <input id="pf" type="number" min="0" step="1" value="99"></label>
+      <label>Ödeme komisyonu % <input id="pk" type="number" min="0" max="50" step="0.1" value="3"></label>
+      <label>KDV % <input id="pv" type="number" min="0" max="30" step="1" value="20"></label>
+      <label>Kullanıcı sayısı <input id="pu" type="number" min="0" step="1" value="100"></label>
+      <label>Gider tabanı <select id="pg"><option value="ay">seçili ay</option><option value="ort">son 3 ay ortalaması</option></select></label>
+    </div>
+    <div id="phesap" style="margin-top:12px"></div>
+    <p class="not">Yalnız girdiğin rakamlarla yapılan basit hesap: aboneden kalan net = fiyat ÷ (1 + KDV) × (1 − komisyon). Gelir vergisi ve diğer giderler dahil değil.</p>
+  </div>
+  <p class="not" id="durum"></p>
+</div>
+</main>
+<script>
+(()=>{
+if(/\.html$/.test(location.pathname)){location.replace('/butce'+location.search+location.hash);return}
+const URL_='https://orlkjosnipauagkjedmc.supabase.co',KEY='sb_publishable_Ucd2ut4W7dUcm2UaHMCBTA_E3RLNdUQ',LS='sonar-oturum';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let ot=null;try{ot=JSON.parse(ls(LS)||'null')}catch(e){}
+const kaydet=()=>ls(LS,ot?JSON.stringify(ot):null);let ilk='';
+const h=new URLSearchParams((location.hash||'').slice(1));
+if(h.get('access_token')||h.get('error')){if(h.get('access_token')){ot={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()/1e3+(+h.get('expires_in')||3600)};kaydet()}
+  else ilk=h.get('error_code')==='otp_expired'?'Bağlantının süresi dolmuş. Yeni bağlantı iste.':'Giriş tamamlanamadı.';try{history.replaceState(null,'',location.pathname)}catch(e){}}
+async function istek(yol,o={}){const r=await fetch(URL_+yol,{...o,headers:{apikey:KEY,'Content-Type':'application/json',...(o.headers||{})}});let j=null;try{j=await r.json()}catch(e){}return {ok:r.ok,durum:r.status,j}}
+async function token(){if(!ot)return null;if(ot.exp-60>Date.now()/1e3)return ot.at;
+  const r=await istek('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ot.rt})});
+  if(r.ok&&r.j&&r.j.access_token){ot={at:r.j.access_token,rt:r.j.refresh_token,exp:Date.now()/1e3+(r.j.expires_in||3600)};kaydet();return ot.at}
+  if(r.durum>=400&&r.durum<500){ot=null;kaydet()}return null}
+async function rest(yol,o={}){const t=await token();if(!t)throw new Error('oturum yok');const r=await istek('/rest/v1/'+yol,{...o,headers:{Authorization:'Bearer '+t,...(o.headers||{})}});if(!r.ok)throw new Error((r.j&&r.j.message)||('hata '+r.durum));return r.j}
+const girisGoster=(m,hata)=>{$('#sp').style.display='none';$('#uyg').style.display='none';$('#giris').style.display='';if(m){$('#gm').textContent=m;$('#gm').className='not'+(hata?' err':'')}};
+$('#giris').onsubmit=async e=>{e.preventDefault();const ep=$('#ep').value.trim();$('#gb').disabled=true;
+  const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+'/butce'),{method:'POST',body:JSON.stringify({email:ep,create_user:false})}).catch(()=>({ok:false,durum:0}));
+  girisGoster(r.ok?'Bağlantı '+ep+' adresine gönderildi. E-postadaki bağlantıya bu tarayıcıda dokun.':(r.durum===429?'Çok sık denendi, birkaç dakika sonra dene.':'Bağlantı gönderilemedi ('+r.durum+').'),!r.ok);$('#gb').disabled=false};
+
+let S=[],K=[],KUR={fx:[],son:{}};
+const ayStr=d=>d.slice(0,7),simdi=new Date().toISOString().slice(0,7);
+const ayEkle=(a,n)=>{let [y,m]=a.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')};
+function kur(a,p){if(p==='TRY')return 1;const i=p==='USD'?1:2,f=KUR.fx.find(x=>x[0]===a);if(f&&f[i])return f[i];
+  const once=KUR.fx.filter(x=>x[0]<=a&&x[i]).pop();if(a>=simdi&&KUR.son[p.toLowerCase()])return KUR.son[p.toLowerCase()][1];return once?once[i]:(KUR.son[p.toLowerCase()]||[0,0])[1]}
+const tl=(t,p,a)=>t*kur(a,p),fmt=(n,d=0)=>n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function ayKalemleri(a){   // seçili aya düşen sabit (aylık; yıllık/12) ve tek kalemler, TL karşılığıyla
+  const L=[];
+  for(const s of S){if(ayStr(s.baslangic)>a||(s.bitis&&ayStr(s.bitis)<a))continue;const t=s.siklik==='yillik'?s.tutar/12:+s.tutar;L.push({...s,kaynak:'sabit',aylik:t,tl:tl(t,s.para,a)})}
+  for(const k of K)if(ayStr(k.ay)===a)L.push({...k,kaynak:'kalem',aylik:+k.tutar,tl:tl(+k.tutar,k.para,a)});
+  return L}
+const top=(L,t)=>L.filter(x=>x.tur===t).reduce((n,x)=>n+x.tl,0);
+function ciz(){
+  const a=$('#ay').value||simdi,L=ayKalemleri(a),G=top(L,'gider'),Gl=top(L,'gelir'),u=kur(a,'USD');
+  $('#ozet').innerHTML=[['Gider',G,'gider'],['Gelir',Gl,'gelir'],['Fark',Gl-G,Gl-G<0?'gider':'gelir']].map(([b,v,c])=>`<div class="kart"><small>${b} · ${a}</small><b class="${c}">${fmt(v)} TL</b><span>≈ ${fmt(v/u,0)} $ (kur ${fmt(u,2)})</span></div>`).join('');
+  L.sort((x,y)=>x.tur.localeCompare(y.tur)||y.tl-x.tl);
+  $('#kalemler').innerHTML='<tr><th>Tür</th><th>Sağlayıcı</th><th>Kategori</th><th class="s">Tutar</th><th class="s">TL</th><th></th></tr>'+(L.length?L.map(x=>`<tr><td class="${x.tur}">${x.tur}</td><td>${esc(x.saglayici)}${x.aciklama?`<br><small class="not">${esc(x.aciklama)}</small>`:''}</td><td>${esc(x.kategori)}</td><td class="s">${fmt(x.aylik,2)} ${x.para}${x.kaynak==='sabit'?`<br><small class="not">sabit${x.siklik==='yillik'?', yıllık/12':''}</small>`:''}</td><td class="s">${fmt(x.tl)}</td><td>${x.kaynak==='kalem'?`<button class="hafif" data-ksil="${x.id}">Sil</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="not">Bu ay için kalem yok.</td></tr>');
+  $('#sabitler').innerHTML='<tr><th>Tür</th><th>Sağlayıcı</th><th>Kategori</th><th class="s">Tutar</th><th>Para</th><th>Sıklık</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr>'+S.map(s=>`<tr data-id="${s.id}"><td class="${s.tur}">${s.tur}</td><td>${esc(s.saglayici)}${s.aciklama?`<br><small class="not">${esc(s.aciklama)}</small>`:''}</td><td>${esc(s.kategori)}</td>
+    <td class="s"><input type="number" step="0.01" min="0" value="${s.tutar}" data-f="tutar"></td>
+    <td><select data-f="para">${['USD','TRY','EUR'].map(p=>`<option${p===s.para?' selected':''}>${p}</option>`).join('')}</select></td>
+    <td><select data-f="siklik"><option value="aylik"${s.siklik==='aylik'?' selected':''}>aylık</option><option value="yillik"${s.siklik==='yillik'?' selected':''}>yıllık</option></select></td>
+    <td><input type="month" value="${ayStr(s.baslangic)}" data-f="baslangic"></td><td><input type="month" value="${s.bitis?ayStr(s.bitis):''}" data-f="bitis"></td>
+    <td><button class="hafif" data-ssil="${s.id}">Sil</button></td></tr>`).join('');
+  const A=[...Array(12).keys()].map(i=>ayEkle(a,i-11)),T=A.map(x=>{const l=ayKalemleri(x);return [x,top(l,'gider'),top(l,'gelir')]}),mx=Math.max(1,...T.map(x=>Math.max(x[1],x[2])));
+  $('#gecmis').innerHTML='<tr><th>Ay</th><th class="s">Gider (TL)</th><th></th><th class="s">Gelir (TL)</th><th></th><th class="s">Fark</th></tr>'+T.reverse().map(([x,g,l])=>`<tr><td>${x}</td><td class="s">${fmt(g)}</td><td style="width:22%"><span class="bar" style="width:${g/mx*100}%"></span></td><td class="s">${fmt(l)}</td><td style="width:22%"><span class="bar g" style="width:${l/mx*100}%"></span></td><td class="s ${l-g<0?'gider':'gelir'}">${fmt(l-g)}</td></tr>`).join('');
+  fiyat();
+}
+function fiyat(){
+  const a=$('#ay').value||simdi,f=+$('#pf').value||0,k=(+$('#pk').value||0)/100,v=(+$('#pv').value||0)/100,u=+$('#pu').value||0;
+  const G=$('#pg').value==='ort'?[0,1,2].map(i=>top(ayKalemleri(ayEkle(a,-i)),'gider')).reduce((n,x)=>n+x,0)/3:top(ayKalemleri(a),'gider');
+  const net=f/(1+v)*(1-k),ba=net>0?Math.ceil(G/net):null;
+  $('#phesap').innerHTML=`<table><tr><td>Aylık gider tabanı</td><td class="s"><b>${fmt(G)} TL</b></td></tr><tr><td>Abone başına net gelir</td><td class="s">${fmt(net,2)} TL</td></tr>
+    <tr><td>Gideri karşılayan abone sayısı</td><td class="s"><b>${ba===null?'—':fmt(ba)}</b></td></tr><tr><td>Kullanıcı başına aylık gider (${fmt(u)} kullanıcı)</td><td class="s">${u?fmt(G/u,2)+' TL':'—'}</td></tr>
+    ${u&&ba!==null?`<tr><td>Gerekli abone oranı</td><td class="s">%${fmt(ba/u*100,1)}</td></tr>`:''}</table>`}
+async function yukle(){[S,K]=await Promise.all([rest('butce_sabit?select=*&order=tur,saglayici'),rest('butce_kalem?select=*&order=ay.desc')]);ciz()}
+const msg=(m,hata)=>{$('#durum').textContent=m;$('#durum').className='not'+(hata?' err':' ok');if(!hata)setTimeout(()=>{if($('#durum').textContent===m)$('#durum').textContent=''},2500)};
+const ilkGun=v=>v?v+'-01':null;
+document.addEventListener('change',async e=>{const el=e.target;if(el.id==='ay')return ciz();if(['pf','pk','pv','pu','pg'].includes(el.id))return fiyat();
+  const tr=el.closest('tr[data-id]');if(!tr||!el.dataset.f)return;let v=el.value;if(el.dataset.f==='tutar')v=+v||0;if(['baslangic','bitis'].includes(el.dataset.f))v=ilkGun(v);
+  if(el.dataset.f==='baslangic'&&!v)return;
+  try{await rest('butce_sabit?id=eq.'+tr.dataset.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({[el.dataset.f]:v})});const s=S.find(x=>x.id===tr.dataset.id);s[el.dataset.f]=v;ciz();msg('Kaydedildi.')}catch(x){msg('Kaydedilemedi: '+x.message,true)}});
+document.addEventListener('input',e=>{if(['pf','pk','pv','pu'].includes(e.target.id))fiyat()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ksil],[data-ssil]');if(!b)return;const sabit=!!b.dataset.ssil,id=b.dataset.ssil||b.dataset.ksil;
+  if(!confirm(sabit?'Bu sabit kalem silinsin mi? (Geçmiş aylardaki hesapları da etkiler; durdurmak için "Bitiş" ayı ver.)':'Bu kalem silinsin mi?'))return;
+  try{await rest((sabit?'butce_sabit':'butce_kalem')+'?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});if(sabit)S=S.filter(x=>x.id!==id);else K=K.filter(x=>x.id!==id);ciz();msg('Silindi.')}catch(x){msg('Silinemedi: '+x.message,true)}});
+$('#kf').onsubmit=async e=>{e.preventDefault();const r={ay:ilkGun($('#ay').value||simdi),tur:$('#kt').value,saglayici:$('#ks').value.trim(),kategori:$('#kk').value.trim()||($('#kt').value==='gelir'?'gelir':'altyapı'),tutar:+$('#ka').value||0,para:$('#kp').value,aciklama:$('#kn').value.trim()};
+  try{const j=await rest('butce_kalem',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(r)});K.push(j[0]);e.target.reset();ciz();msg('Eklendi.')}catch(x){msg('Eklenemedi: '+x.message,true)}};
+$('#sf').onsubmit=async e=>{e.preventDefault();const r={tur:$('#st').value,saglayici:$('#ss').value.trim(),kategori:$('#sk').value.trim()||($('#st').value==='gelir'?'gelir':'altyapı'),tutar:+$('#sa').value||0,para:$('#sp2').value,siklik:$('#sy').value,baslangic:ilkGun($('#sb').value||simdi)};
+  try{const j=await rest('butce_sabit',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(r)});S.push(j[0]);e.target.reset();ciz();msg('Eklendi.')}catch(x){msg('Eklenemedi: '+x.message,true)}};
+(async()=>{
+  if(!(await token()))return girisGoster(ilk,!!ilk);
+  let yon=false;try{yon=await rest('rpc/yonetici_mi',{method:'POST',body:'{}'})}catch(e){if(/oturum/.test(e.message))return girisGoster('Oturum süresi doldu. Yeniden giriş yap.',true)}
+  if(yon!==true)return girisGoster('Bu hesap yönetici değil. Bütçe yalnız yöneticiye açık.',true);
+  try{KUR=await (await fetch('/veri/kur.json',{cache:'no-store'})).json()}catch(e){}
+  $('#ay').value=simdi;$('#sp').style.display='none';$('#uyg').style.display='';
+  try{await yukle()}catch(e){msg('Bütçe okunamadı: '+e.message,true)}
+})();
+})();
+</script>
+</body>
+</html>
