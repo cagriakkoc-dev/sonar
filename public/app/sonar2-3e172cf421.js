@@ -35,7 +35,7 @@ const HSP=(()=>{
     return istek('/rest/v1/'+yol,{...o,headers:{Authorization:'Bearer '+t,...(o.headers||{})}});
   }
   async function baglanti(e){
-    const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+'/?beta=1'),{method:'POST',body:JSON.stringify({email:e,create_user:false})});
+    const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+(location.pathname.startsWith('/yonetim')?'/yonetim':'/?beta=1')),{method:'POST',body:JSON.stringify({email:e,create_user:false})});
     if(r.ok)return 'Giriş bağlantısı '+e+' adresine gönderildi. E-postandaki bağlantıya bu tarayıcıda dokun.';
     const m=JSON.stringify(r.j||'').toLowerCase();
     if(r.durum===429||m.includes('rate'))return 'Çok sık denendi. Birkaç dakika sonra yeniden dene.';
@@ -99,7 +99,8 @@ const HSP=(()=>{
   async function baslat(){if(!ot&&ls(BL)!=='1')return;if(ls(BL)==='1')ciz();if(ot){kul=await kullanici().catch(()=>null);if(!kul&&!ot&&mesaj==='Giriş yapıldı.')mesaj='Oturum doğrulanamadı. Yeniden giriş yap.';
     if(kul)try{await esitle()}catch(e){mesaj=mesaj||'Hesapla eşitleme şu an yapılamadı; değişiklikler bu cihazda duruyor.'}if(ls(BL)==='1')ciz()}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',baslat);else setTimeout(baslat,0);
-  return {kullanici,rest,token,acik:()=>!!ot,degisti};
+  function goster(m){acik=true;if(m&&!ot)mesaj=m;ciz()}   // panel (duzenle.js) girişi ister
+  return {kullanici,rest,token,acik:()=>!!ot,degisti,goster};
 })();
 const app=$('#app');
 function legendHTML(k){return Object.keys(PROV).filter(p=>!k||k[p]).map(p=>`<span><i class="sw ${p==='na'?'na':''}" style="${p==='na'?'':'background:'+PROV[p][1]}"></i>${PROV[p][0]}${k?` <b class="mono">${k[p]}</b>`:''}</span>`).join('')}
