@@ -818,7 +818,7 @@ const HSP=(()=>{
     return istek('/rest/v1/'+yol,{...o,headers:{Authorization:'Bearer '+t,...(o.headers||{})}});
   }
   async function baglanti(e){
-    const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+(location.pathname.startsWith('/yonetim')?'/yonetim':'/?beta=1')),{method:'POST',body:JSON.stringify({email:e,create_user:false})});
+    const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+(location.pathname.startsWith('/yonetim')?location.pathname:'/?beta=1')),{method:'POST',body:JSON.stringify({email:e,create_user:false})});
     if(r.ok)return 'Giriş bağlantısı '+e+' adresine gönderildi. E-postandaki bağlantıya bu tarayıcıda dokun.';
     const m=JSON.stringify(r.j||'').toLowerCase();
     if(r.durum===429||m.includes('rate'))return 'Çok sık denendi. Birkaç dakika sonra yeniden dene.';
@@ -856,7 +856,7 @@ const HSP=(()=>{
   /* Eşitleme (geçiş 6. adım): portföy (sonar_portfoy + sonar_pf_ayar → portfoyler.veri, tek satır "Portföyüm") ve favoriler (sonar-fav → izleme).
      Bir cihazda ilk girişte yerel ile hesap birleşir (işlem kimliğine göre, hiçbir kayıt silinmez); sonra hesap esastır: açılışta hesaptan okunur,
      her değişiklik hesaba yazılır. Yazılamazsa (çevrimdışı) "kirli" kalır, sonraki açılışta yine birleştirilir. */
-  const PK='sonar_portfoy',PA='sonar_pf_ayar',FK='sonar-fav',KIR='sonar-esit-kirli',PAD='Portföyüm';let hazir=false,zaman=null,gec=null;
+  const PK='sonar_portfoy',PA='sonar_pf_ayar',FK='sonar-fav',KIR='sonar-esit-kirli',SAH='sonar-yerel-sahip',PAD='Portföyüm';let hazir=false,zaman=null,gec=null;
   const js=(k,d)=>{try{return JSON.parse(ls(k)||'null')??d}catch(e){return d}};
   const yerel=()=>{const p=js(PK,{});return {v:1,i:Array.isArray(p.i)?p.i:[],ayar:js(PA,{})||{}}};
   const anah=x=>x&&x.id?x.id:JSON.stringify(x);
@@ -868,11 +868,12 @@ const HSP=(()=>{
     if(ek.length){const r=await rest('izleme?on_conflict=kullanici,kod',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(ek.map(kod=>({kod})))});if(!r.ok)throw new Error('izleme yazılamadı')}
     if(cik.length){const r=await rest('izleme?kod=in.('+cik.join(',')+')',{method:'DELETE'});if(!r.ok)throw new Error('izleme silinemedi')}}
   async function esitle(){
-    if(!kul)return;const bay='sonar-esit-'+kul.id,ilk=ls(bay)!=='1'||ls(KIR)==='1',once=JSON.stringify([yerel(),js(FK,[])]);
-    const S=await pfAl(),L=yerel();let v;
+    if(!kul)return;const bay='sonar-esit-'+kul.id,baska=!!ls(SAH)&&ls(SAH)!==kul.id,ilk=ls(bay)!=='1'||(ls(KIR)==='1'&&!baska),once=JSON.stringify([yerel(),js(FK,[])]);
+    // cihazdaki kayıtlar başka bir hesaba aitse (aynı cihazda hesap değişimi) bu hesaba birleştirilmez; hesabın kendi kaydı gelir
+    const S=await pfAl(),L=baska?{v:1,i:[],ayar:{}}:yerel();let v;
     if(ilk||!S){v={v:1,i:birles(L.i,S&&S.i||[]),ayar:Object.assign({},S&&S.ayar||{},L.ayar)};await pfVer(v)}else v=S;
-    const F=await izAl(),Fl=js(FK,[]);let f=F;if(ilk){f=[...new Set([...F,...(Array.isArray(Fl)?Fl:[])])];await izVer(f)}
-    ls(PK,JSON.stringify({v:1,i:v.i||[]}));ls(PA,JSON.stringify(v.ayar||{}));ls(FK,JSON.stringify(f));ls(bay,'1');ls(KIR,null);hazir=true;zaman=new Date();
+    const F=await izAl(),Fl=baska?[]:js(FK,[]);let f=F;if(ilk){f=[...new Set([...F,...(Array.isArray(Fl)?Fl:[])])];await izVer(f)}
+    ls(PK,JSON.stringify({v:1,i:v.i||[]}));ls(PA,JSON.stringify(v.ayar||{}));ls(FK,JSON.stringify(f));ls(bay,'1');ls(KIR,null);ls(SAH,kul.id);hazir=true;zaman=new Date();
     if(once!==JSON.stringify([yerel(),js(FK,[])])&&typeof render==='function')try{render()}catch(e){}
   }
   function degisti(){   // pfYaz, pfAyarYaz, favSet çağırır
@@ -2678,7 +2679,7 @@ function renderPortfoyIslem(){document.documentElement.style.setProperty('--co',
      const k=s.k;return k.tur==='t'?`<tr class="pfoto"><td style="text-align:left">${pfTr(k.d)}</td><td style="text-align:left"><span class="pfr t">Temettü</span></td><td style="text-align:left"><b>${k.t}</b></td><td>${nf(k.lot0,0)}</td><td>${nf(k.v,4)}<div class="note" style="margin:0">brüt / pay</div></td><td>${pfTL(k.n,2)}<div class="note" style="margin:0">net · brüt ${pfTL(k.b,2)}</div></td><td><span class="note">otomatik</span></td></tr>`
       :`<tr class="pfoto"><td style="text-align:left">${pfTr(k.d)}</td><td style="text-align:left"><span class="pfr b">Bedelsiz</span></td><td style="text-align:left"><b>${k.t}</b></td><td>${nf(k.lot0,0)} → ${nf(k.lot1,0)}</td><td>×${nf(k.v,4)}</td><td>—</td><td><span class="note">otomatik</span></td></tr>`}).join('')}
    </tbody></table></div>`:`<p class="note">Henüz işlem yok.</p>`}
-   <p class="note">Yedeği indir: tüm işlemlerin tek dosyada; başka tarayıcıya ya da cihaza “Yedekten yükle” ile taşıyabilirsin. Üyelik geldiğinde işlemler hesabına aktarılabilecek.</p></div></div>`;
+   <p class="note">Yedeği indir: tüm işlemlerin tek dosyada; başka tarayıcıya ya da cihaza “Yedekten yükle” ile taşıyabilirsin. ${HSP.acik()?'Hesabına giriş yaptığın için işlemlerin hesabında da duruyor.':'Sonar hesabıyla giriş yapanların işlemleri hesaplarına da kaydedilir.'}</p></div></div>`;
   pfGoBagla();let tur='al',duz=null;const msg=t=>{const m=$('#pfmsg');if(m)m.textContent=t};
   const turSec=k=>{tur=k;app.querySelectorAll('[data-pfk]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pfk===k)))};
   app.querySelectorAll('[data-pfk]').forEach(b=>b.onclick=()=>turSec(b.dataset.pfk));

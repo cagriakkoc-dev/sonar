@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sonar · Yönetim</title>
+<link rel="icon" href="/marka/favicon.svg">
+<!-- Yeni panel girişi (geçiş 7b-1, 3 Ara 2026): parola ve şifreli paket yok. Sonar hesabıyla (e-posta bağlantısı) giriş;
+     tam veri (taslaklar dahil) Supabase'deki özel "panel" alanında, panel aracısı (panel/index.js) yalnız yöneticiye verir.
+     Oturum açık siteyle aynı (localStorage "sonar-oturum"). -->
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--line:#d8dee8;--fg:#121a26;--muted:#5a6678;--accent:#0B2545;--teal:#19C3B1;--err:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141c;--panel:#151c27;--line:#273243;--fg:#e7ecf3;--muted:#8a97aa;--accent:#7cc4ff;--err:#ff7d6e}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;padding:16px}
+.box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.brand b{font-size:20px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type=email]{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);margin-bottom:16px}
+input[type=email]:focus{outline:2px solid var(--teal);outline-offset:1px}
+button{width:100%;font:inherit;font-weight:700;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#0f141c}}
+button:disabled{opacity:.6;cursor:default}
+.msg{min-height:22px;margin-top:12px;font-size:14px;color:var(--muted)}
+.msg.err{color:var(--err)}
+a{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<p id="sp" class="msg" style="text-align:center;margin:30vh 0 0">Açılıyor…</p>
+<form class="box" id="f" style="display:none">
+  <div class="brand"><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="15" fill="#0B2545"/><path stroke="#fff" fill="none" stroke-width="2.5" stroke-linecap="round" d="M20 33V50M32 26V50"/><rect x="16.5" y="38" width="7" height="8" rx="2" fill="#fff"/><rect x="28.5" y="30" width="7" height="12" rx="2" fill="#fff"/><path stroke="#19C3B1" fill="none" stroke-width="2.5" stroke-linecap="round" d="M44 14V50"/><rect x="40" y="19" width="8" height="20" rx="2" fill="#19C3B1"/></svg>
+    <div><b>sonar</b><small>Yönetim paneli</small></div></div>
+  <label for="e">Sonar hesabının e-postası</label>
+  <input type="email" id="e" autocomplete="email" required autofocus>
+  <button id="b">Giriş bağlantısı gönder</button>
+  <div class="msg" id="m" role="status"></div>
+  <p style="margin:14px 0 0"><a href="/">← Siteye dön</a></p>
+</form>
+<script>
+(()=>{
+if(/\.html$/.test(location.pathname)){location.replace(location.pathname.replace(/\.html$/,'')+location.search+location.hash);return}
+const URL_='https://orlkjosnipauagkjedmc.supabase.co',KEY='sb_publishable_Ucd2ut4W7dUcm2UaHMCBTA_E3RLNdUQ',LS='sonar-oturum';
+const ARACI='https://sonar-panel.cagriakkoc.workers.dev/panel/';
+const $=s=>document.querySelector(s);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let ot=null;try{ot=JSON.parse(ls(LS)||'null')}catch(e){}
+const kaydet=()=>ls(LS,ot?JSON.stringify(ot):null);
+let ilkMesaj='';
+const h=new URLSearchParams((location.hash||'').slice(1));
+if(h.get('access_token')||h.get('error')){
+  if(h.get('access_token')){ot={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()/1e3+(+h.get('expires_in')||3600)};kaydet()}
+  else ilkMesaj=h.get('error_code')==='otp_expired'?'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı iste.':'Giriş tamamlanamadı: '+(h.get('error_description')||h.get('error'));
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+async function istek(yol,o={}){const r=await fetch(URL_+yol,{...o,headers:{apikey:KEY,'Content-Type':'application/json',...(o.headers||{})}});let j=null;try{j=await r.json()}catch(e){}return {ok:r.ok,durum:r.status,j}}
+async function token(){
+  if(!ot)return null;if(ot.exp-60>Date.now()/1e3)return ot.at;
+  const r=await istek('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ot.rt})});
+  if(r.ok&&r.j&&r.j.access_token){ot={at:r.j.access_token,rt:r.j.refresh_token,exp:Date.now()/1e3+(r.j.expires_in||3600)};kaydet();return ot.at}
+  if(r.durum>=400&&r.durum<500){ot=null;kaydet()}return null;
+}
+const goster=(msg,hata)=>{$('#sp')&&$('#sp').remove();$('#f').style.display='';if(msg){$('#m').className='msg'+(hata?' err':'');$('#m').textContent=msg}};
+async function ac(){
+  const t=await token();if(!t)return goster(ilkMesaj,!!ilkMesaj);
+  $('#sp')&&($('#sp').textContent='Panel yükleniyor…');
+  let r;try{r=await fetch(ARACI+'paket',{headers:{Authorization:'Bearer '+t},cache:'no-store'})}catch(e){return goster('Panel aracısına ulaşılamadı. Bağlantını kontrol edip sayfayı yenile.',true)}
+  if(r.status===401||r.status===403){
+    let m='';try{m=(await r.json()).message||''}catch(e){}
+    if(/yönetici değil/.test(m)){ot=null;kaydet()}
+    return goster(/yönetici değil/.test(m)?'Bu hesap yönetici değil ya da oturum süresi doldu. Yönetici e-postanla yeniden giriş yap.':'Giriş gerekli.',true)}
+  if(!r.ok)return goster('Panel verisi alınamadı ('+r.status+'). Biraz sonra yeniden dene.',true);
+  const P=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+  const inj=`<meta name="robots" content="noindex,nofollow"><script>window.__SP=${JSON.stringify({yeni:1,f:P.files,a:ARACI}).replace(/</g,'\\u003c')};<\/script><script>(${hook.toString()})();<\/script>`;
+  const html=P.html.replace(/<head([^>]*)>/i,m=>m+inj);
+  document.open();document.write(html);document.close();
+}
+function hook(){   // içerik dosyaları (icerik/...) aracıdan, oturum jetonuyla; sayfadaki bağlantı/görsel adresleri blob adresine çevrilir
+  const SP=window.__SP,cache={};
+  const jeton=()=>{try{return JSON.parse(localStorage.getItem('sonar-oturum')||'null').at}catch(e){return ''}};
+  const MT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',txt:'text/plain;charset=utf-8',md:'text/markdown;charset=utf-8'};
+  const rel=u=>{try{const x=new URL(u,location.href);if(x.origin!==location.origin)return null;const p=decodeURIComponent(x.pathname.replace(/^\//,''));return SP.f[p]?p:null}catch(e){return null}};
+  const blob=p=>cache[p]||(cache[p]=(async()=>{const r=await fetch(SP.a+'dosya/'+p.split('/').map(encodeURIComponent).join('/'),{headers:{Authorization:'Bearer '+jeton()}});if(!r.ok)throw new Error(r.status);const d=await r.arrayBuffer();return URL.createObjectURL(new Blob([d],{type:MT[p.split('.').pop().toLowerCase()]||'application/octet-stream'}))})());
+  const fix=el=>{if(!el.getAttribute)return;for(const a of ['src','href']){const v=el.getAttribute(a);if(!v||v.startsWith('blob:')||v.startsWith('#'))continue;const p=rel(v);if(!p)continue;el.removeAttribute(a);if(a==='href'&&el.hasAttribute('download')&&!el.getAttribute('download'))el.setAttribute('download',p.split('/').pop());blob(p).then(u=>el.setAttribute(a,u)).catch(()=>{})}};
+  const scan=n=>{if(n.nodeType!==1)return;if(n.matches('img,a,source'))fix(n);n.querySelectorAll&&n.querySelectorAll('img[src],a[href],source[src]').forEach(fix)};
+  new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')fix(m.target);else m.addedNodes.forEach(scan)})).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src','href']});
+  addEventListener('DOMContentLoaded',()=>scan(document.documentElement));
+}
+$('#f').onsubmit=async e=>{e.preventDefault();const b=$('#b'),m=$('#m'),ep=$('#e').value.trim();b.disabled=true;m.className='msg';m.textContent='Gönderiliyor…';
+  const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+'/yonetim-yeni'),{method:'POST',body:JSON.stringify({email:ep,create_user:false})}).catch(()=>({ok:false,durum:0}));
+  const t=JSON.stringify(r.j||'').toLowerCase();
+  if(r.ok){m.textContent='Giriş bağlantısı '+ep+' adresine gönderildi. E-postandaki bağlantıya bu tarayıcıda dokun.'}
+  else{m.className='msg err';m.textContent=r.durum===429||t.includes('rate')?'Çok sık denendi. Birkaç dakika sonra yeniden dene.':(t.includes('signup')||t.includes('not allowed')||t.includes('not found'))?'Bu e-postayla Sonar hesabı yok.':'Bağlantı gönderilemedi ('+r.durum+').'}
+  b.disabled=false};
+ac().catch(e=>goster('Panel açılamadı: '+(e&&e.message||e),true));
+})();
+</script>
+</body>
+</html>
