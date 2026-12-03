@@ -87,7 +87,7 @@ const HSP=(()=>{
   async function esitle(){
     if(!kul)return;const bay='sonar-esit-'+kul.id,ilk=ls(bay)!=='1'||ls(KIR)==='1',once=JSON.stringify([yerel(),js(FK,[])]);
     const S=await pfAl(),L=yerel();let v;
-    if(ilk||!S){v={v:1,i:birles(S&&S.i||[],L.i),ayar:Object.assign({},S&&S.ayar||{},L.ayar)};await pfVer(v)}else v=S;
+    if(ilk||!S){v={v:1,i:birles(L.i,S&&S.i||[]),ayar:Object.assign({},S&&S.ayar||{},L.ayar)};await pfVer(v)}else v=S;
     const F=await izAl(),Fl=js(FK,[]);let f=F;if(ilk){f=[...new Set([...F,...(Array.isArray(Fl)?Fl:[])])];await izVer(f)}
     ls(PK,JSON.stringify({v:1,i:v.i||[]}));ls(PA,JSON.stringify(v.ayar||{}));ls(FK,JSON.stringify(f));ls(bay,'1');ls(KIR,null);hazir=true;zaman=new Date();
     if(once!==JSON.stringify([yerel(),js(FK,[])])&&typeof render==='function')try{render()}catch(e){}
@@ -1853,26 +1853,31 @@ function renderPortfoy(){document.documentElement.style.setProperty('--co','var(
    ${H.fiyatYok.length?`<p class="note">Fiyatı bulunamayan: ${H.fiyatYok.join(', ')} (değere katılmadı).</p>`:''}
    ${B.length?`<div class="pfuy">${B.map(b=>`<p><b>${b.t}</b> · ${pfTr(b.d)} bedelli sermaye artırımı: her 1 lot için ${nf(b.v-1,4)} yeni pay hakkı (o gün ${nf(b.lot0,0)} lot). Rüçhan hakkını kullandıysan alımı İşlemler'e “Al” olarak rüçhan fiyatından (çoğunlukla 1 TL) ekle.</p>`).join('')}</div>`:''}</div>
   <div class="panel s12"><div class="ph"><h2>Hisselerim</h2><label class="note pfchk"><input type="checkbox" id="pfsat" ${ay.sat?'checked':''}> Satılanları göster (${sat.length})</label></div>
-   <div class="tw"><table class="t pft"><thead><tr><th>Hisse</th><th>Lot</th><th>Ort. maliyet</th><th>Son fiyat</th><th>Değer</th><th>Kâr / zarar</th><th>Bugün</th><th>Alınan temettü (net)</th><th>Pay</th></tr></thead><tbody>
+   <div class="tw"><table class="t pft"><thead><tr><th>Hisse</th><th>Lot</th><th>Ort. maliyet</th><th>Son fiyat</th><th>Değer</th><th>Kâr / zarar</th><th>Bugün</th><th>Alınan temettü (net)</th><th>Pay</th><th></th></tr></thead><tbody>
    ${sira.map(r=>`<tr><td style="text-align:left"><span class="sw" style="background:${renk[r.t]}"></span> <a href="/sirket/${r.t.toLowerCase()}/" data-go="${r.t}"><b>${r.t}</b></a><div class="note" style="margin:0">${esc(r.c.name)}</div></td>
     <td>${nf(r.lot,0)}</td><td>${nf(r.ort,2)}</td><td>${r.F?nf(r.F.v,2):'—'}</td><td>${pfTL(r.deg)}</td>
     <td style="${pfIs(r.kz)}">${pfTL(r.kz)}<div class="note" style="margin:0;${pfIs(r.kz)}">${pfYuz(r.kzY)}</div></td><td style="${pfIs(r.gunY)}">${pfYuz(r.gunY)}</td>
-    <td>${r.tN?pfTL(r.tN):'—'}</td><td>${H.deg&&r.deg!=null?'%'+nf(r.deg/H.deg*100,1):'—'}</td></tr>`).join('')}
-   ${ay.sat?sat.map(r=>`<tr class="pfsold"><td style="text-align:left"><b>${r.t}</b><div class="note" style="margin:0">satıldı</div></td><td>0</td><td>—</td><td>${r.F?nf(r.F.v,2):'—'}</td><td>—</td><td style="${pfIs(r.ger)}">${pfTL(r.ger)}<div class="note" style="margin:0">satıştan</div></td><td>—</td><td>${r.tN?pfTL(r.tN):'—'}</td><td>—</td></tr>`).join(''):''}
+    <td>${r.tN?pfTL(r.tN):'—'}</td><td>${H.deg&&r.deg!=null?'%'+nf(r.deg/H.deg*100,1):'—'}</td><td><button class="chip" data-pfpoz="${r.t}" aria-label="${r.t} pozisyonunu sil">Sil</button></td></tr>`).join('')}
+   ${ay.sat?sat.map(r=>`<tr class="pfsold"><td style="text-align:left"><b>${r.t}</b><div class="note" style="margin:0">satıldı</div></td><td>0</td><td>—</td><td>${r.F?nf(r.F.v,2):'—'}</td><td>—</td><td style="${pfIs(r.ger)}">${pfTL(r.ger)}<div class="note" style="margin:0">satıştan</div></td><td>—</td><td>${r.tN?pfTL(r.tN):'—'}</td><td>—</td><td><button class="chip" data-pfpoz="${r.t}" aria-label="${r.t} kayıtlarını sil">Sil</button></td></tr>`).join(''):''}
    </tbody></table></div>
+   <p class="note" id="pfozmsg" role="status"></p>
    <p class="note">Ortalama maliyet: alımların toplam tutarı (komisyon dahil) ÷ lot; bedelsizde lot artar, toplam maliyet aynı kalır. Satışta kâr ortalama maliyete göre hesaplanır.</p></div>
   <div class="panel s12"><div class="ph"><h2>Dağılım</h2></div><div class="tmtpie">${pfHalka(sira.map(r=>({t:r.t,v:r.deg||0,col:renk[r.t]})),'Hisse bazında')}${pfHalka(SK,'Sektör bazında')}</div></div>
   <div class="panel s12"><div class="ph"><h2>Değer ve maliyet</h2><span class="note">haftalık kapanışlarla</span></div>${pfGrafik(seri,TK)}
    <p class="note">Değer çizgisi maliyetin üstündeyse portföyün kârda. Satış yaptığın haftalarda maliyet düşer; temettüler bu grafiğe katılmaz.</p></div>
   <p class="note s12" style="grid-column:span 12">Fiyatlar: İş Yatırım günlük kapanış verisi, gecikmeli. Temettü ve bedelsizler hak kullanım günlerinde düzeltilmiş fiyattan otomatik çıkarılır; aracı kurumundaki tutarlarla küçük farklar olabilir. Yatırım tavsiyesi değildir.</p></div>`;
-  pfTipBagla(TK);const cb=$('#pfsat');if(cb)cb.onchange=()=>{pfAyarYaz({sat:cb.checked});render()}}
+  pfTipBagla(TK);const cb=$('#pfsat');if(cb)cb.onchange=()=>{pfAyarYaz({sat:cb.checked});render()};
+  app.querySelectorAll('[data-pfpoz]').forEach(b=>b.onclick=()=>{const t=b.dataset.pfpoz,A=pfOku(),X=A.filter(x=>x.t===t);if(!X.length)return;
+    if(!confirm(`${t} pozisyonu silinsin mi? ${X.length} işlem kaldırılır; bu hisseye ait otomatik temettü ve bedelsiz kayıtları da hesaptan çıkar.`))return;
+    pfYaz(A.filter(x=>x.t!==t));render();const m=$('#pfozmsg');
+    if(m){m.innerHTML=`${t} pozisyonu silindi (${X.length} işlem). <button type="button" class="chip" id="pfpozgeri">Geri al</button>`;$('#pfpozgeri').onclick=()=>{pfYaz([...pfOku(),...X]);render()}}})}
 function pfIndir(ad,metin,tur){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([metin],{type:tur}));a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function renderPortfoyIslem(){document.documentElement.style.setProperty('--co','var(--accent)');const I=pfOku(),T=[...new Set(I.map(x=>x.t))];
   if(!pfHazir(T))return pfYukleniyor('PORTFOY-ISLEM',T);
   const H=pfHesap(I),bug=pfBugun();const K=H.R.flatMap(r=>r.K.filter(k=>k.tur!=='r'));
   const L=[...I.map(x=>({d:x.d,x})),...K.map(k=>({d:k.d,k}))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(a.x&&!b.x?-1:1));
   const hata=H.R.filter(r=>r.hata);
-  app.innerHTML=pfBas('PORTFOY-ISLEM')+`<div class="grid"><div class="panel s12"><div class="ph"><h2>İşlem ekle</h2></div>
+  app.innerHTML=pfBas('PORTFOY-ISLEM')+`<div class="grid"><div class="panel s12" id="pfformp"><div class="ph"><h2 id="pfbaslik">İşlem ekle</h2></div>
    <form id="pff" class="pff" autocomplete="off">
     <label class="pfl">Hisse<input id="pft" list="pftl" placeholder="Kod ya da ad (ör. FROTO)" required></label><datalist id="pftl">${COS.slice().sort((a,b)=>a.t<b.t?-1:1).map(c=>`<option value="${c.t}">${esc(c.name)}</option>`).join('')}</datalist>
     <div class="pfl">İşlem<div class="seg" role="group" aria-label="İşlem türü"><button type="button" class="chip" data-pfk="al" aria-pressed="true">Al</button><button type="button" class="chip" data-pfk="sat" aria-pressed="false">Sat</button></div></div>
@@ -1880,23 +1885,35 @@ function renderPortfoyIslem(){document.documentElement.style.setProperty('--co',
     <label class="pfl">Lot<input id="pfn" type="number" min="1" step="1" placeholder="adet" required></label>
     <label class="pfl">Fiyat (TL)<input id="pfp" type="number" min="0" step="0.0001" placeholder="pay başı" required></label>
     <label class="pfl">Komisyon (TL)<input id="pfm" type="number" min="0" step="0.01" placeholder="isteğe bağlı"></label>
-    <button class="chip pfkay" type="submit">Kaydet</button></form>
+    <button class="chip pfkay" type="submit" id="pfkay">Kaydet</button><button class="chip" type="button" id="pfvaz" hidden>Vazgeç</button></form>
    <p class="note" id="pfmsg" style="margin-top:8px">Temettü ve bedelsizleri girmene gerek yok; hak kullanım günündeki lotlarına göre otomatik eklenir.</p></div>
   ${hata.length?`<div class="panel s12 pfuy">${hata.map(r=>`<p><b>${r.t}</b> · ${pfTr(r.hata.x.d)} satışı (${nf(r.hata.x.l,0)} lot) o gün elindeki lottan (${nf(r.hata.lot,0)}) fazla; hesaba katılmadı. Tarihi ya da lotu kontrol et.</p>`).join('')}</div>`:''}
   <div class="panel s12"><div class="ph"><h2>Geçmiş</h2><div class="seg"><button type="button" class="chip" id="pfcsv">CSV indir</button><button type="button" class="chip" id="pfdis">Yedeği indir</button><button type="button" class="chip" id="pfice">Yedekten yükle</button><input type="file" id="pfdosya" accept="application/json,.json" hidden></div></div>
    ${L.length?`<div class="tw"><table class="t pft"><thead><tr><th style="text-align:left">Tarih</th><th style="text-align:left">İşlem</th><th style="text-align:left">Hisse</th><th>Lot</th><th>Fiyat</th><th>Tutar</th><th></th></tr></thead><tbody>
-   ${L.map(s=>{if(s.x){const x=s.x,tut=x.l*x.f+(x.k==='al'?1:-1)*(x.m||0);return `<tr><td style="text-align:left">${pfTr(x.d)}</td><td style="text-align:left"><span class="pfr ${x.k}">${x.k==='al'?'Alış':'Satış'}</span></td><td style="text-align:left"><b>${x.t}</b></td><td>${nf(x.l,0)}</td><td>${nf(x.f,4)}</td><td>${pfTL(tut,2)}${x.m?`<div class="note" style="margin:0">komisyon ${pfTL(x.m,2)}</div>`:''}</td><td><button class="chip" data-pfsil="${esc(x.id)}" aria-label="${x.t} ${pfTr(x.d)} işlemini sil">Sil</button></td></tr>`}
+   ${L.map(s=>{if(s.x){const x=s.x,tut=x.l*x.f+(x.k==='al'?1:-1)*(x.m||0);return `<tr><td style="text-align:left">${pfTr(x.d)}</td><td style="text-align:left"><span class="pfr ${x.k}">${x.k==='al'?'Alış':'Satış'}</span></td><td style="text-align:left"><b>${x.t}</b></td><td>${nf(x.l,0)}</td><td>${nf(x.f,4)}</td><td>${pfTL(tut,2)}${x.m?`<div class="note" style="margin:0">komisyon ${pfTL(x.m,2)}</div>`:''}</td><td style="white-space:nowrap"><button class="chip" data-pfduz="${esc(x.id)}" aria-label="${x.t} ${pfTr(x.d)} işlemini düzenle">Düzenle</button> <button class="chip" data-pfsil="${esc(x.id)}" aria-label="${x.t} ${pfTr(x.d)} işlemini sil">Sil</button></td></tr>`}
      const k=s.k;return k.tur==='t'?`<tr class="pfoto"><td style="text-align:left">${pfTr(k.d)}</td><td style="text-align:left"><span class="pfr t">Temettü</span></td><td style="text-align:left"><b>${k.t}</b></td><td>${nf(k.lot0,0)}</td><td>${nf(k.v,4)}<div class="note" style="margin:0">brüt / pay</div></td><td>${pfTL(k.n,2)}<div class="note" style="margin:0">net · brüt ${pfTL(k.b,2)}</div></td><td><span class="note">otomatik</span></td></tr>`
       :`<tr class="pfoto"><td style="text-align:left">${pfTr(k.d)}</td><td style="text-align:left"><span class="pfr b">Bedelsiz</span></td><td style="text-align:left"><b>${k.t}</b></td><td>${nf(k.lot0,0)} → ${nf(k.lot1,0)}</td><td>×${nf(k.v,4)}</td><td>—</td><td><span class="note">otomatik</span></td></tr>`}).join('')}
    </tbody></table></div>`:`<p class="note">Henüz işlem yok.</p>`}
    <p class="note">Yedeği indir: tüm işlemlerin tek dosyada; başka tarayıcıya ya da cihaza “Yedekten yükle” ile taşıyabilirsin. Üyelik geldiğinde işlemler hesabına aktarılabilecek.</p></div></div>`;
-  pfGoBagla();let tur='al';const msg=t=>{const m=$('#pfmsg');if(m)m.textContent=t};
-  app.querySelectorAll('[data-pfk]').forEach(b=>b.onclick=()=>{tur=b.dataset.pfk;app.querySelectorAll('[data-pfk]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  pfGoBagla();let tur='al',duz=null;const msg=t=>{const m=$('#pfmsg');if(m)m.textContent=t};
+  const turSec=k=>{tur=k;app.querySelectorAll('[data-pfk]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pfk===k)))};
+  app.querySelectorAll('[data-pfk]').forEach(b=>b.onclick=()=>turSec(b.dataset.pfk));
+  const duzKapat=()=>{duz=null;$('#pfbaslik').textContent='İşlem ekle';$('#pfkay').textContent='Kaydet';$('#pfvaz').hidden=true;$('#pff').reset();$('#pfd').value=bug;turSec('al')};
+  $('#pfvaz').onclick=()=>{duzKapat();msg('')};
+  app.querySelectorAll('[data-pfduz]').forEach(b=>b.onclick=()=>{const x=pfOku().find(y=>y.id===b.dataset.pfduz);if(!x)return;duz=x.id;
+    $('#pft').value=x.t;$('#pfd').value=x.d;$('#pfn').value=x.l;$('#pfp').value=x.f;$('#pfm').value=x.m||'';turSec(x.k);
+    $('#pfbaslik').textContent=`İşlemi düzenle · ${x.t} ${pfTr(x.d)}`;$('#pfkay').textContent='Güncelle';$('#pfvaz').hidden=false;msg('Bilgileri değiştirip Güncelle\'ye bas.');
+    $('#pfformp').scrollIntoView({behavior:'smooth',block:'start'});$('#pfn').focus({preventScroll:true})});
   const oner=()=>{const t=($('#pft').value||'').trim().toUpperCase(),d=$('#pfd').value,p=$('#pfp');if(!BY[t]||!p)return;const c=PFV.son?.h?.[t]?.c||[];const k=c.find(x=>x[0]===d);p.placeholder=k?'kapanış '+nf(k[1],2):'pay başı'};
   $('#pft').onchange=oner;$('#pfd').onchange=oner;
   $('#pff').onsubmit=e=>{e.preventDefault();const q=$('#pft').value.trim().toUpperCase();const c=BY[q]||COS.find(x=>x.name.toLocaleUpperCase('tr').includes(q.toLocaleUpperCase('tr')));
     if(!c)return msg('Hisse bulunamadı. Listeden seç.');const d=$('#pfd').value,l=Math.floor(+$('#pfn').value),f=+$('#pfp').value,m=+$('#pfm').value||0;
     if(!d||d>bug||d<'2021-01-01')return msg('Tarih 2021 başı ile bugün arasında olmalı.');if(!(l>0))return msg('Lot 1 ya da daha fazla olmalı.');if(!(f>0))return msg('Fiyatı gir.');
+    if(duz){const O=pfOku(),eski=O.find(y=>y.id===duz);if(!eski){duzKapat();return msg('Düzenlenen işlem bulunamadı (silinmiş olabilir).')}
+      const yen={id:duz,t:c.t,k:tur,d,l,f,m:m>0?m:0},A=O.map(y=>y.id===duz?yen:y),TT=[...new Set([eski.t,c.t])];
+      pfYukle(TT).then(()=>{const kotu=TT.map(t=>[t,pfAkis(t,O),pfAkis(t,A)]).find(([t,a,b])=>b&&b.hata&&!(a&&a.hata&&a.hata.x.id===b.hata.x.id));
+        if(kotu){const h=kotu[2].hata;return msg(`${kotu[0]}: bu değişiklikle ${pfTr(h.x.d)} satışı (${nf(h.x.l,0)} lot) o gün elindeki lottan (${nf(h.lot,0)}) fazla oluyor. Lotu ya da tarihi kontrol et.`)}
+        pfYaz(A);render();const m2=$('#pfmsg');if(m2){m2.innerHTML=`${yen.t} · ${pfTr(yen.d)} işlemi güncellendi. <button type="button" class="chip" id="pfgeri">Geri al</button>`;$('#pfgeri').onclick=()=>{pfYaz(pfOku().map(y=>y.id===eski.id?eski:y));render()}}});return}
     const yeni={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:c.t,k:tur,d,l,f,m:m>0?m:0};const A=[...pfOku(),yeni];
     if(tur==='sat'){pfYukle([c.t]).then(()=>{const r=pfAkis(c.t,A);if(r&&r.hata&&r.hata.x.id===yeni.id)return msg(`${c.t}: ${pfTr(d)} tarihinde elinde ${nf(r.hata.lot,0)} lot var; daha fazlasını satamazsın.`);pfYaz(A);render()});return}
     pfYaz(A);pfYukle([c.t]).then(()=>render())};
