@@ -37,11 +37,32 @@ def _js(yol, vars_=None):
     except Exception: return vars_ if vars_ is not None else []
 
 # şirket adı sözlüğü (Cagri, 19-30 Kas): model adı yanlış yazarsa tweet atılmadan düzeltilir
-ADLAR = {"EUREN": "Europen Endüstri"}
-ADHATALI = {"Europower Enerji": "Europen Endüstri", "Europower": "Europen Endüstri"}
+# Elle düzeltilmiş adlar (Sonar şirket sayfasındaki ada baskın gelir)
+ADLAR = {"EUREN": "Europen Endüstri", "TCKRC": "Kıraç Galvaniz"}
+ADHATALI = {"Europower Enerji": "Europen Endüstri", "Europower": "Europen Endüstri", "Tecnik Çelik": "Kıraç Galvaniz"}
+_AD_ONBELLEK = {}
+def sirket_adi(hisse):
+    """Kısa şirket adı: önce ADLAR, sonra Sonar şirket sayfasının başlığı ("Ad (KOD) ..."); yoksa None."""
+    h = (hisse or "").upper()
+    if not h: return None
+    if h in ADLAR: return ADLAR[h]
+    if h in _AD_ONBELLEK: return _AD_ONBELLEK[h]
+    ad = None
+    try:
+        s = open(os.path.join(PUBLIC, h.lower(), "index.html"), encoding="utf-8").read(6000)
+        m = re.search(r"<title>\s*(.+?)\s*\(" + re.escape(h) + r"\)", s)
+        if m: ad = html.unescape(m.group(1)).strip()
+    except Exception: pass
+    _AD_ONBELLEK[h] = ad
+    return ad
+
 def _ad_duzelt(m):
+    """Tweetteki "KOD (Ad)" kalıplarını Sonar/ADLAR adıyla eşitler; bilinen yanlış adları değiştirir."""
     for y, d in ADHATALI.items(): m = m.replace(y, d)
-    return m
+    def _d(mo):
+        ad = sirket_adi(mo.group(1))
+        return f"{mo.group(1)} ({ad})" if ad and mo.group(2).strip() != ad else mo.group(0)
+    return re.sub(r"\b([A-Z][A-Z0-9]{3,5}) \(([^()\n]{2,60})\)", _d, m)
 
 BIST100_AKTIF = os.path.join(BASE, "bist100_aktif")  # bu dosya varsa yalnız BIST 100 şirketleri için tweet atılır
 BIST100_LISTE = os.path.join(BASE, "bist100.json")
@@ -133,12 +154,13 @@ Dil: akıcı, sade, formal ama robot gibi değil Türkçe. Yapı: önce bilgi (n
 Doğal anlatım: bildirimde neyin bulunmadığını söyleme ("Bildirimde rakam yok", "tutar belirtilmedi", "ayrıntı verilmedi" gibi cümleler yasak); yalnız var olan bilgiyi ve bağlamı yaz. Sunum veya genel özel durum bildirimlerinde ne açıklandığını ve şirket için neden önemli olduğunu anlat.
 Pay geri alımı bildiriminde: alınan lot (adet) ve tutarı, kaynakta yazıyorsa ortalama fiyatı ve şirket sermayesine oranını (%) mutlaka ver; oran kaynakta yoksa kendin hesaplama, yazma.
 Biçim: noktalı virgül (;) kullanma. Birden çok bilgi varsa onları ";" ile tek cümleye bağlama; boş satırla ayrılmış kısa paragraflar halinde ya da her biri "• " ile başlayan kısa maddeler halinde ver (madde işareti yalnız "•"). Tweet bir muhabir notu gibi okunmalı, ama tek uzun cümle olmamalı.
-Şirket adları: EUREN = Europen Endüstri (Europower değil). Yasaklar: "Neden önemli?" / "Önemi:" gibi başlık; emoji, hashtag, $ işareti; bağlantı ve alan adı (kap.org.tr dahil); tahmin ve tavsiye (al/sat, hedef fiyat, yükselir/düşer, fırsat); kaynakta olmayan her rakam; hisse kodu tweette mutlaka geçer ve öne alınır: önce kod, parantez içinde şirket adı, örneğin "PAHOL (Pasifik Holding) ..." biçiminde; kodu yalnız bir kez ve düz yazıyla yaz.
+Şirket adı: kullanıcı mesajındaki "Bu bildirimin şirketi: KOD (Ad)" satırındaki adı aynen kullan, kendin ad uydurma. Yasaklar: "Neden önemli?" / "Önemi:" gibi başlık; emoji, hashtag, $ işareti; bağlantı ve alan adı (kap.org.tr dahil); tahmin ve tavsiye (al/sat, hedef fiyat, yükselir/düşer, fırsat); kaynakta olmayan her rakam; hisse kodu tweette mutlaka geçer ve öne alınır: önce kod, parantez içinde şirket adı, örneğin "PAHOL (Pasifik Holding) ..." biçiminde; kodu yalnız bir kez ve düz yazıyla yaz.
 Yorum yalnız bağlam verir: geçmişle kıyas, büyüklük (verilen Sonar büyüklükleri ve metindeki rakamlarla), şirket için ne anlama geldiği. Rakam hesaplama; kaynakta yazan rakamları kullan. Son 20 tweetle açılış, cümle yapısı ve kapanış tekrar etmemeli; her tweet farklı kalıpla başlar.
 En çok 270 karakter. Çıktı: {"tweet": "...", "kart": {"baslik": "en çok 6 kelimelik kart başlığı", "satirlar": [["etiket", "değer"], ...]}}. Kart tweetin görselidir: 3-5 satır, her satır kısa etiket + kaynakta yazan değer (lot, tutar, fiyat, oran, tarih, süre gibi). Etiket en çok 4 kelime, değer en çok 22 karakter ve kaynaktaki rakamlarla birebir (örn. "4.100.000 lot", "%0,09", "1,68-1,70 TL"). Başlıkta ve satırlarda hisse kodu, marka adı, kullanıcı adı, bağlantı, # veya @ olmasın; rakam hesaplama."""
 
 def yaz(hisse, baslik, metin, buy, gecmis, hata=None, kayit=()):
-    u = (f"Şirket: {hisse}\nBüyüklükler (Sonar): {buy}\nBaşlık: {baslik}\n\nSon 20 SonarBIST tweeti (tekrar etme):\n" +
+    _ad = sirket_adi(hisse)
+    u = (f"Bu bildirimin şirketi: {hisse}" + (f" ({_ad})" if _ad else "") + f"\nBüyüklükler (Sonar): {buy}\nBaşlık: {baslik}\n\nSon 20 SonarBIST tweeti (tekrar etme):\n" +
          "\n".join(f"- {t}" for t in gecmis[-20:]) + f"\n\nBildirim metni:\n{metin[:7000]}")
     neg = olumsuz(kayit)
     if neg: u += "\n\nEditör şu tweetleri gereksiz bulup sildi, bu tarz yazma:\n" + "\n".join(f"- {x.get('tweet','')}" for x in neg if x.get("tweet"))
@@ -688,6 +710,9 @@ def ozetleri_tara(token, chat):
     esk = [k for k in ky if k.get("id") == "ozet-1691690" and str(k.get("tweet_id")) == "2117626345618375133"]
     if esk:  # Cagri bu tweeti sildi (3 Kas): olumsuz örnek olarak sakla, aynı özeti yeni biçimle yeniden at
         esk[0].update(id="ozet-1691690-silindi", silindi=True); _kaydet(ky); gor = [x for x in gor if x != "pahol-1691690"]
+    sil = [k for k in ky if str(k.get("tweet_id")) == "2128726818660254082" and not k.get("silindi")]
+    if sil:  # Cagri bu tweeti sildi (4 Ara, yanlış şirket adı): olumsuz örnek olarak işaretle
+        sil[0].update(silindi=True, silindi_sebep="yanlış şirket adı"); _kaydet(ky)
     for d in mevcut:
         if d in gor: continue
         gor.append(d); json.dump(gor, open(gp, "w", encoding="utf-8"), ensure_ascii=False)
