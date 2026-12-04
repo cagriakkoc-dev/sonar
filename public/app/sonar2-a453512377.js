@@ -1487,6 +1487,7 @@ function pushDlg(){let d=$('#pushdlg');if(!d){d=document.createElement('dialog')
   $('#pkaydet').onclick=async()=>{const t={all:$('#pall').checked,kinds:[...d.querySelectorAll('[data-pk]:checked')].map(x=>x.dataset.pk),tickers:T.tickers};
     if(!t.kinds.length){st('En az bir bildirim türü seçin.');return}if(!t.all&&!t.tickers.length){st('"Tüm şirketler"i seçin ya da şirket sayfalarından takip edin.');return}st('Kaydediliyor…');st(await pushSave(t))};
   d.showModal()}
+if('serviceWorker' in navigator&&!window.__SP&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));   // PWA: çevrimdışı açılış ve kurulabilirlik (sw.js)
 async function pushInit(){if(!PUSHOK)return;const C=await pushCfg();if(!C||!C.api)return;document.documentElement.dataset.push='1';pushSync();
   const bb=window.__bell||(window.__bell=document.getElementById('bellbtn'));if(bb)bb.onclick=pushDlg;
   document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pushco]');if(!b)return;const t0=b.dataset.pushco,T=pushTop()||{all:false,kinds:Object.keys(PKIND),tickers:[]};
