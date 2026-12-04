@@ -845,7 +845,7 @@ const HSP=(()=>{
     const ic=kul?`<b>Hesabım</b><div>${esc(kul.email||'')}</div><p class="hs-n">Kapalı beta. Portföy Takip kayıtların ve favorilerin hesabına kaydediliyor; başka cihazdan girince aynısını görürsün.${zaman?` Son eşitleme ${zaman.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}.`:''}</p>
 <div class="hs-b"><button type="button" data-hs="cikis">Çıkış yap</button><button type="button" class="hs-sil" data-hs="sil">Hesabı sil</button></div>`
       :`<b>Sonar hesabı · kapalı beta</b><form><input type="email" required autocomplete="email" placeholder="e-posta adresin" aria-label="E-posta"><div class="hs-b"><button class="hs-ok">Giriş bağlantısı gönder</button>${gg?'<button type="button" data-hs="google">Google ile giriş</button>':''}</div></form>
-<p class="hs-n">Parola yok: e-postana tek kullanımlık bir giriş bağlantısı gelir. Şimdilik yalnız davetliler.</p>`;
+<p class="hs-n">Parola yok: e-postana tek kullanımlık bir giriş bağlantısı gelir. Şimdilik yalnız davetliler. Giriş yaparak <a href="/kullanim-sartlari/">kullanım şartlarını</a> ve <a href="/gizlilik/">gizlilik politikasını</a> kabul etmiş olursun.</p>`;
     if(!kul&&gg===undefined){gg=false;istek('/auth/v1/settings').then(r=>{gg=!!(r.ok&&r.j&&r.j.external&&r.j.external.google);if(gg&&acik)ciz()}).catch(()=>{})}
     k.innerHTML=`<button type="button" class="hs-d" data-hs="ac" aria-expanded="${acik}">${kul?'Hesabım':'Giriş'} · beta</button>`+(acik?`<div class="hs-p" role="dialog" aria-label="Sonar hesabı">${ic}${mesaj?`<p class="hs-m" role="status">${esc(mesaj)}</p>`:''}</div>`:'');
   }
@@ -2151,7 +2151,7 @@ function renderMacro(){
     const nt=sv?(k==='brent'?sv[0].split('-').reverse().join('.')+' kapanış':sv[0]+' · TCMB'):d(last);
     return `<div class="small"${k?` data-mk="${k}"`:''}><h4>${l.replace(' · ay sonu','')}</h4><div class="v">${nf(v,2)}${u}</div>${spark(vs,{w:200,h:56,color:'var(--accent)',labels:LB[l],unit:u})}<div class="note" style="margin:0">${esc(nt)}</div></div>`}).join('')}</div>`;
   makroCanli();
-  $('#foot').innerHTML=`Kaynaklar: KAP finansal rapor bildirimleri, şirket yatırımcı ilişkileri raporları${PUB?'':`, SmartRadar veri seti (${esc(DATA.generated)} itibarıyla)`}. Tutarlar milyon TL ve ilgili raporun kendi fiyat esasındadır. Bu sayfa yatırım tavsiyesi değildir. <a href="/hakkinda/" data-go="HAKKINDA" id="hkbtn">Hakkında, yöntem ve yasal uyarı</a>${GA_ON()?' · <a href="#" id="cerezbtn">Çerez tercihleri</a>':''}`;
+  $('#foot').innerHTML=`Kaynaklar: KAP finansal rapor bildirimleri, şirket yatırımcı ilişkileri raporları${PUB?'':`, SmartRadar veri seti (${esc(DATA.generated)} itibarıyla)`}. Tutarlar milyon TL ve ilgili raporun kendi fiyat esasındadır. Bu sayfa yatırım tavsiyesi değildir. <a href="/hakkinda/" data-go="HAKKINDA" id="hkbtn">Hakkında, yöntem ve yasal uyarı</a> · <a href="/gizlilik/">Gizlilik ve KVKK</a> · <a href="/kullanim-sartlari/">Kullanım şartları</a>${GA_ON()?' · <a href="#" id="cerezbtn">Çerez tercihleri</a>':''}`;
 }
 /* sparkline hover: değerleri göster */
 const SPC=new WeakMap();
