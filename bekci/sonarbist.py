@@ -66,7 +66,7 @@ def _ad_duzelt(m):
 
 BIST100_AKTIF = os.path.join(BASE, "bist100_aktif")  # bu dosya varsa yalnız BIST 100 şirketleri için tweet atılır
 BIST100_LISTE = os.path.join(BASE, "bist100.json")
-BIST100_EK = set()  # istisna hisseler (şimdilik boş)
+BIST100_EK = {"AVPGY"}  # istisna hisseler (Cagri, 5 Ara: AVPGY portföy hissesi, BIST 100 dışı olsa da tweet alır)
 def bist100_disi(hisse):
     if not hisse or not os.path.exists(BIST100_AKTIF): return False
     liste = set(_js(BIST100_LISTE, {}).get("hisseler", []))
