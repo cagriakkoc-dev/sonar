@@ -19810,11 +19810,12 @@
   "tarih": "04.12.2026 18:18:39",
   "yil": null,
   "donem": "-",
-  "durum": "bekliyor",
+  "durum": "elle",
   "dosyalar": [
    "bildirim.html"
   ],
-  "deneme": 2
+  "deneme": 3,
+  "hata": "'text'"
  },
  {
   "id": 1706951,
@@ -19866,11 +19867,12 @@
   "tarih": "04.12.2026 18:25:04",
   "yil": null,
   "donem": "-",
-  "durum": "bekliyor",
+  "durum": "elle",
   "dosyalar": [
    "bildirim.html"
   ],
-  "deneme": 2
+  "deneme": 3,
+  "hata": "'text'"
  },
  {
   "id": 1706952,
@@ -19894,11 +19896,12 @@
   "tarih": "04.12.2026 18:23:57",
   "yil": null,
   "donem": "-",
-  "durum": "bekliyor",
+  "durum": "elle",
   "dosyalar": [
    "bildirim.html"
   ],
-  "deneme": 2
+  "deneme": 3,
+  "hata": "'text'"
  },
  {
   "id": 1706964,
@@ -19922,12 +19925,13 @@
   "tarih": "04.12.2026 18:25:19",
   "yil": 2025,
   "donem": "Yıllık",
-  "durum": "bekliyor",
+  "durum": "elle",
   "dosyalar": [
    "bildirim.html",
    "4028328ca1fcb99501a2403e4d9d01c4.bin"
   ],
-  "deneme": 2
+  "deneme": 3,
+  "hata": "python3 bekci/araclar/genel/ozet_uret.py UMPAS: Traceback (most recent call last):\n  File \"/home/runner/work/sonar-site/sonar-site/bekci/araclar/genel/ozet_uret.py\", line 13, in <module>\n    assert P "
  },
  {
   "id": 1706968,
@@ -19937,12 +19941,13 @@
   "tarih": "04.12.2026 18:25:55",
   "yil": 2025,
   "donem": "Yıllık",
-  "durum": "bekliyor",
+  "durum": "elle",
   "dosyalar": [
    "bildirim.html",
    "4028328ca1fcb99501a240412c180239.bin"
   ],
-  "deneme": 2
+  "deneme": 3,
+  "hata": "python3 bekci/araclar/genel/ozet_uret.py UMPAS: Traceback (most recent call last):\n  File \"/home/runner/work/sonar-site/sonar-site/bekci/araclar/genel/ozet_uret.py\", line 13, in <module>\n    assert P "
  },
  {
   "id": 1706974,
@@ -19998,7 +20003,7 @@
   "dosyalar": [
    "bildirim.html"
   ],
-  "deneme": 1
+  "deneme": 2
  },
  {
   "id": 1706975,
@@ -20064,9 +20069,10 @@
   "tarih": "04.12.2026 18:42:25",
   "yil": null,
   "donem": "-",
-  "durum": "bekliyor",
+  "durum": "hazir",
   "dosyalar": [
    "bildirim.html"
-  ]
+  ],
+  "hazir_zaman": "04.12.2026 18:49:57"
  }
 ]
