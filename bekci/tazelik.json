@@ -1,11 +1,11 @@
 {
- "zaman": "2026-12-07 01:28",
+ "zaman": "2026-12-07 20:30",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 582,
-  "bekleyen_kuyruk": 0,
-  "elle": 100,
+  "bekleyen_kuyruk": 1,
+  "elle": 106,
   "sorun": {
    "elle": 1,
    "gösterge": 24,
@@ -374,10 +374,10 @@
    "metin": "YONGA: son dönem 2026-06, beklenen 2026-09"
   },
   {
-   "k": "elle:100",
+   "k": "elle:106",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 100 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 106 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -7246,6 +7246,8 @@
    }
   }
  ],
- "yeni": [],
+ "yeni": [
+  "elle:106"
+ ],
  "hafta": "2026-50"
 }
