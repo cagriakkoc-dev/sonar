@@ -980,11 +980,29 @@ function snmFill(){const el=document.getElementById('snm-slot');if(!el)return;co
   (S?.liste||[]).forEach(x=>{if(L0.some(y=>y.u===x.u||(ay(y.t)&&ay(y.t)===ay(x.t))))return;L0.push(x)});
   if(!L0.length){e.innerHTML='';return}
   const L=L0.slice(0,4),sayfa=NS[0]?.sources?.[1]?.u||S?.sayfa||'';
-  const N0=L[0].n||nOf(L[0].u),F=N0?(N0.social?.tweets?N0.social.tweets.map(x=>x.card):(N0.cards||[])).filter(c=>c&&c.type==='facts'):[];
+  const N0=L[0].n||nOf(L[0].u);
+  if(N0?.cards?.length&&!N0.social){snmOzet(e,t,C,N0,L,sayfa,S);return}   // sunum özeti infografikli (YI takibi, 8 Ara 2026)
+  const F=N0?(N0.social?.tweets?N0.social.tweets.map(x=>x.card):(N0.cards||[])).filter(c=>c&&c.type==='facts'):[];
   e.innerHTML=`<div class="panel s12 nwl snm"><div class="ph"><h2>Yatırımcı sunumları</h2>${sayfa?`<a class="chip" href="${esc(sayfa)}" target="_blank" rel="noopener" style="text-decoration:none">Şirket sitesi ↗</a>`:''}</div>${S?.not?`<p class="note" style="margin:-4px 0 12px">${esc(S.not)}</p>`:''}${F.length?`<div class="snm-h"><div class="snm-hh"><b>Sunumdan öne çıkanlar · ${esc(N0.title.replace(/^Yatırımcı Sunumu\s*/,'').replace(/[()]/g,''))}</b><button class="chip" data-go="HABER-${t}-${N0.id}">Özeti oku →</button></div><div class="snm-cards">${F.map(c=>`<div class="snm-c"><span class="eyebrow">${esc(c.title)}</span>${c.rows.map(r=>`<div class="snm-r"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`).join('')}</div></div>`:''}<div class="nwl-l">${L.map((x,i)=>{const n=x.n||nOf(x.u);const ey=`<span class="eyebrow">${i===0?'Son sunum':'Önceki'}${x.d?' · '+esc(x.d):x.g?' · eklendi '+esc(duyTarih(x.g)):''}${n?' · özetlendi':''}</span>`;
     return n?`<button class="nwl-i" data-go="HABER-${t}-${n.id}">${ey}<b>${esc(x.t)}</b><span>Özeti oku · <a href="${esc(x.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">sunumu aç ↗</a></span></button>`
       :`<a class="nwl-i" href="${esc(x.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${ey}<b>${esc(x.t)} ↗</b><span>${x.kap?'KAP bildirimi':'Şirketin yatırımcı ilişkileri sayfası'}</span></a>`}).join('')}</div></div>`;
   e.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))})}
+/* Yatırımcı sunumu özeti paneli: son sunumun başlık cümlesi, infografik kartları (drawCardAt; bilanço özeti kartlarıyla aynı çizici)
+   ve önceki sunumlar. Kartlar haber kaydının cards alanında (ir_takip.py; rakamlar sunum metniyle denetlenmiş). */
+function snmOzet(e,t,C,N0,L,sayfa,S){
+  const ay=(N0.title||'').replace(/^Yatırımcı Sunumu\s*/i,'').replace(/[()]/g,'');
+  const ey=(x,i)=>`<span class="eyebrow">${i===0?'Son sunum':'Önceki'}${x.d?' · '+esc(x.d):x.g?' · eklendi '+esc(duyTarih(x.g)):''}${(x.n||null)?' · özetlendi':''}</span>`;
+  const onc=L.slice(1).map((x,i)=>x.n?`<button class="nwl-i" data-go="HABER-${t}-${x.n.id}">${ey(x,i+1)}<b>${esc(x.t)}</b><span>Özeti oku · <a href="${esc(x.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">sunumu aç ↗</a></span></button>`
+    :`<a class="nwl-i" href="${esc(x.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${ey(x,i+1)}<b>${esc(x.t)} ↗</b><span>Şirketin yatırımcı ilişkileri sayfası</span></a>`).join('');
+  e.innerHTML=`<div class="panel s12 snm snmoz"><div class="ph"><h2>Yatırımcı sunumu özeti${ay?' · '+esc(ay):''}</h2><span class="badge" style="color:var(--accent)">Yapay zekâ desteğiyle · ${esc(N0.date||'')}</span>${sayfa?`<a class="chip" href="${esc(sayfa)}" target="_blank" rel="noopener" style="text-decoration:none">Şirket sitesi ↗</a>`:''}</div>
+    <p class="ozt-h" style="margin:0 0 14px">${esc(N0.headline)}</p>
+    <div class="snmoz-k">${N0.cards.map((k,i)=>`<figure><canvas data-snc="${i}" width="1080" height="1350" role="img" aria-label="${esc(k.title||'')}"></canvas></figure>`).join('')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px"><button class="chip" data-go="HABER-${t}-${N0.id}">Özeti aç · tüm maddeler →</button><a class="chip" href="${esc(N0.sunum)}" target="_blank" rel="noopener" style="text-decoration:none">Sunumu aç ↗</a></div>
+    <p class="note" style="margin:6px 0 0">${esc(N0.note||'')} Kaynak: şirketin yatırımcı sunumu.</p>
+    ${onc?`<h3 style="margin:18px 0 8px;font-size:15px">Önceki sunumlar</h3><div class="nwl-l">${onc}</div>`:''}</div>`;
+  e.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const HS={...N0,social:{tweets:N0.cards.map(card=>({card}))}};
+  (document.fonts?.ready||Promise.resolve()).then(()=>{const k=C.summary;C.summary=HS;try{N0.cards.forEach((_,i)=>{const cv=e.querySelector(`[data-snc="${i}"]`);if(cv)drawCardAt(C,i,cv)})}catch(x){console.warn('sunum kartı',x)}C.summary=k})}
 function newsPanelHTML(c){const nk=n=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})/.exec(n.date||'');return (m?m[3]+m[2]+m[1]:'')+String(n.id).padStart(11,'0')};const N=(c.news||[]).slice().sort((a,b)=>nk(b)<nk(a)?-1:nk(b)>nk(a)?1:0).slice(0,4);if(!N.length)return '';
   return `<div class="panel s12 nwl"><div class="ph"><h2>${N.some(n=>n.sunum)?'Son haberler ve sunum özetleri':N.some(n=>n.ir)?'Son haberler':'KAP\'tan son haberler'}</h2><button class="chip" data-go="HABERLER-${c.t}">Tüm ${esc(c.t)} yazıları →</button></div><div class="nwl-l">${N.map(n=>`<button class="nwl-i" data-go="HABER-${c.t}-${n.id}"><span class="eyebrow">${esc(n.date)} · ${esc(n.tur||'Haber')}</span><b>${esc(newsTitle(c,n))}</b><span>${esc(n.headline)}</span></button>`).join('')}</div></div>`}
 /* ---------- ANHYT ---------- */
@@ -2154,8 +2172,9 @@ function drawCardAt(c,i,cv){const g=cv.getContext('2d'),S=c.summary,T=S.social.t
   const tlh=Math.round(tsz*1.18*SC);TL.forEach((x,i)=>t(x,M,(land?190:200)+i*tlh,tsz,800,fg));let y=(land?250:262)+(TL.length-1)*tlh;
   /* reel / nominal esas (TMS 29): yıllık = cari raporun karşılaştırma sütunuyla reel, çeyreklik nominal */
   const YK=!T29(c)?'nominal':/karşılaştırma sütunu/.test(S.basis||'')?'reel':'nominal',QK='nominal',ecol=k=>k==='reel'?up:'#e0a640';
-  const esOf=lb=>lb===QL(S.yago)||lb===QS(S.yago)?YK:lb===QL(S.prev)||lb===QS(S.prev)?QK:null;
-  const addEs=s=>{s=String(s);if(s.includes(QL(S.yago))||s.includes(QS(S.yago)))return s+' · '+YK;if(s.includes(QL(S.prev))||s.includes(QS(S.prev)))return s+' · '+QK;return s};
+  // sunum özeti kartlarında (haber kaydı) yago/prev yok: reel/nominal etiketi konmaz
+  const esOf=lb=>S.yago&&(lb===QL(S.yago)||lb===QS(S.yago))?YK:S.prev&&(lb===QL(S.prev)||lb===QS(S.prev))?QK:null;
+  const addEs=s=>{s=String(s);if(S.yago&&(s.includes(QL(S.yago))||s.includes(QS(S.yago))))return s+' · '+YK;if(S.prev&&(s.includes(QL(S.prev))||s.includes(QS(S.prev))))return s+' · '+QK;return s};
   const ES=C.type==='compare'&&C.labels?esOf(C.labels[0]):C.type==='peers'?'nominal':null;
   if(C.unit){t(C.unit,M,y+4,24,500,mu);if(ES)t(' · '+ES+(C.type==='peers'?' · raporlandığı gibi':''),M+tw(C.unit,24,500),y+4,24,700,ecol(ES));y+=44}else y+=20;
   const BOT=H-150;
