@@ -24,7 +24,11 @@
 <link rel="stylesheet" href="/app/sonar4-a2f1483c6b.css">
 
 </head>
-<body>
+<body><div id="sonar-perde" style="position:fixed;inset:0;z-index:2147483647;background:#0B2545;display:flex;align-items:center;justify-content:center;padding:24px">
+<img src="/marka/sonar-logo-koyu-zemin.svg" alt="Sonar" width="240" height="75" style="width:min(240px,60vw);height:auto"></div>
+<script>(function(){var p=document.getElementById('sonar-perde'),ok=false;
+try{ok=!!localStorage.getItem('sonar-oturum')||/access_token=/.test(location.hash)}catch(e){}
+if(ok)p.remove();else document.documentElement.style.overflow='hidden'})();</script>
 <aside class="side" id="side" aria-label="Gezinme"></aside>
 <div class="scrim" id="scrim" hidden></div>
 <header class="rail">
