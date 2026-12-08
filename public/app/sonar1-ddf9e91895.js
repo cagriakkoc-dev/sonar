@@ -100,15 +100,17 @@ function series(c,m,mode){
 function counts(c){const k={sr:0,kap:0,pdf:0,calc:0,fix:0,ext:0,pend:0,na:0,co:0,fxs:0};if(c._lite&&c.ck){Object.entries(c.ck).forEach(([a,b])=>k[a]=(k[a]||0)+b);return k}Object.values(c.fin).forEach(o=>Object.values(o).forEach(cl=>{k[provOf(cl)]++}));return k}
 
 /* ---------- small svg helpers ---------- */
-function spark(vals,{w=200,h=30,color='var(--co-ui)',dots,labels,unit}={}){
+function spark(vals,{w=200,h=30,color='var(--co-ui)',dots,labels,unit,ref}={}){
   const pts=vals.map((v,i)=>[i,v]).filter(d=>d[1]!=null);if(pts.length<2)return '<svg viewBox="0 0 200 30"></svg>';
-  const xs=i=>4+i*(w-8)/(vals.length-1);const mn=Math.min(...pts.map(d=>d[1])),mx=Math.max(...pts.map(d=>d[1]));const ys=v=>h-4-(mx===mn?.5:(v-mn)/(mx-mn))*(h-8);
+  const rv=(ref||[]).filter(v=>v!=null&&isFinite(v));  // ref: sektör medyanı (kesikli çizgi)
+  const xs=i=>4+i*(w-8)/(vals.length-1);const mn=Math.min(...pts.map(d=>d[1]),...rv),mx=Math.max(...pts.map(d=>d[1]),...rv);const ys=v=>h-4-(mx===mn?.5:(v-mn)/(mx-mn))*(h-8);
   let d='',seg=false;vals.forEach((v,i)=>{if(v==null){seg=false;return}d+=(seg?'L':'M')+xs(i).toFixed(1)+' '+ys(v).toFixed(1);seg=true});
   const area=`M${xs(pts[0][0])} ${h} `+pts.map(([i,v])=>`L${xs(i).toFixed(1)} ${ys(v).toFixed(1)}`).join(' ')+` L${xs(pts[pts.length-1][0])} ${h}Z`;
   const last=pts[pts.length-1];
   let dd='';if(dots)dots.forEach((c2,i)=>{if(c2&&vals[i]!=null)dd+=`<circle cx="${xs(i)}" cy="${ys(vals[i])}" r="2.4" fill="${c2}"/>`});
-  const meta=esc(JSON.stringify({v:vals,l:labels||vals.map(()=>''),u:unit||'',w}));
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" data-spark="${meta}" style="cursor:crosshair"><line class="hv" x1="0" x2="0" y1="0" y2="${h}" stroke="var(--muted)" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" opacity="0"/><path d="${area}" fill="${color}" fill-opacity=".12"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dd}<circle cx="${xs(last[0])}" cy="${ys(last[1])}" r="3" fill="${color}"/></svg>`
+  let rd='',rs=false;if(ref)ref.forEach((v,i)=>{if(v==null||!isFinite(v)){rs=false;return}rd+=(rs?'L':'M')+xs(i).toFixed(1)+' '+ys(v).toFixed(1);rs=true});
+  const meta=esc(JSON.stringify({v:vals,l:labels||vals.map(()=>''),u:unit||'',w,...(ref?{r:ref}:{})}));
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" data-spark="${meta}" style="cursor:crosshair"><line class="hv" x1="0" x2="0" y1="0" y2="${h}" stroke="var(--muted)" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" opacity="0"/><path d="${area}" fill="${color}" fill-opacity=".12"/>${rd?`<path d="${rd}" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`:''}<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dd}<circle cx="${xs(last[0])}" cy="${ys(last[1])}" r="3" fill="${color}"/></svg>`
 }
 function niceTicks(mn,mx,n=4){if(mn===mx){mx=mn+1}const span=mx-mn,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),f=step0/mag,step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const t=[];let v=Math.floor(mn/step+1e-9)*step;for(let i=0;i<60;i++){t.push(+v.toFixed(10));if(v>=mx-step*1e-6)break;v+=step}return t}
 

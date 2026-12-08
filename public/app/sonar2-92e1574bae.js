@@ -573,13 +573,30 @@ function renderMatrixSel(){
   <div class="dev"><div class="k">Kaynak türü</div><div class="v"><span class="badge" style="color:${PROV[pv][1]}">${PROV[pv][0]}</span></div></div>
   <div class="wide">${esc(cl?.note||PROV[pv][2])}${cl?.u?` · <a href="${esc(cl.u)}" target="_blank" rel="noopener">Kaynağı aç${cl.pg?' (s. '+esc(cl.pg)+')':''} ↗</a>`:''}</div></div>`;
 }
+/* Firma değeri / temettü (7 Ara 2026, Sonar hesabı): (piyasa değeri + net borç) ÷ son tam ödeme yılında ödenen brüt temettü.
+   Aralık çeyreğinde o yılın, diğer çeyreklerde bir önceki yılın ödemesi (c.div.y = ödeme yılı; ödeme tarihi kayıtların çoğunda yok).
+   Toplam temettü = pay başına brüt × bugünkü pay sayısı (c.div pay başına tutarları bedelsize göre düzeltilmiş; bkz. divRefPrice).
+   Banka ve sigortada net borç anlamlı değil: piyasa değeri ÷ temettü. */
+function payAdet(x){const Z=(x.rat||[]).filter(r=>r.mcap&&r.price?.close).at(-1);return Z?Z.mcap/Z.price.close:null}
+const FIN_FD=x=>NL(x)||BANK(x)||(typeof INS==='function'&&INS(x));
+function fdtV(x,r){if(!r||!r.mcap||!r.p)return null;const y=+r.p.slice(0,4)-(r.p.slice(5,7)==='12'?0:1);const d=(x.div||[]).find(d=>d.y===y);const sh=payAdet(x);
+  if(!d||!(d.g>0)||!sh)return null;const fd=FIN_FD(x)?r.mcap:(r.nd==null?null:r.mcap+r.nd);return fd!=null&&fd>0?fd/(d.g*sh):null}
+const ratV=(x,r,k)=>k==='fdt'?fdtV(x,r):(r?r[k]??null:null);
+/* Sektör medyanı: aynı gruptan aynı türde şirketlerin (sigPeers; şirketin kendisi dahil) o çeyrekteki değeri; en az 3 şirket. */
+function ratSec(c,k,p){const ps=sigPeers(c);if(ps.length<3)return null;const v=ps.map(x=>ratV(x,(x.rat||[]).find(r=>r.p===p),k)).filter(v=>v!=null&&isFinite(v));return v.length>=3?{m:median(v),n:v.length}:null}
 function ratiosHTML(c){
-  const R=c.rat,labels=R.map(r=>QS(r.p));
-  const defs=NL(c)?[['pddd','PD/DD','x',2],['fk','F/K (son 4Ç)','x',1],['roe','Özkaynak kârlılığı (son 4Ç)','%',1],['cr','Birleşik oran (son 4Ç)','%',1],['lr','Hasar/prim (son 4Ç)','%',1],['er','Gider oranı (son 4Ç)','%',1],['ret','Prim tutma oranı (son 4Ç)','%',1],['eqr','Özkaynak / aktif','%',1]]:BANK(c)?[['pddd','PD/DD','x',2],['fk','F/K (son 4Ç)','x',1],['roe','Özkaynak kârlılığı (son 4Ç)','%',1],['nim','Net faiz geliri / aktif (son 4Ç)','%',2],['ldr','Kredi / mevduat','%',1],['cir','Gider / gelir (YB)','%',1],['cor','Risk maliyeti (son 4Ç)','%',2],['eqr','Özkaynak / aktif','%',1]]:[['pddd','PD/DD','x',2],['fk','F/K (son 4Ç)','x',1],['gm','Brüt marj (YB)','%',1],['om','Faaliyet marjı (YB)','%',1],['nm','Net marj (YB)','%',1],['eqr','Özkaynak / varlık','%',1]];
+  const R=c.rat,labels=R.map(r=>QS(r.p)),fin=FIN_FD(c);
+  const fdtDef=['fdt',fin?'Piyasa değeri / temettü':'Firma değeri / temettü','x',1];
+  const defs=(NL(c)?[['pddd','PD/DD','x',2],['fk','F/K (son 4Ç)','x',1],['roe','Özkaynak kârlılığı (son 4Ç)','%',1],['cr','Birleşik oran (son 4Ç)','%',1],['lr','Hasar/prim (son 4Ç)','%',1],['er','Gider oranı (son 4Ç)','%',1],['ret','Prim tutma oranı (son 4Ç)','%',1],['eqr','Özkaynak / aktif','%',1]]:BANK(c)?[['pddd','PD/DD','x',2],['fk','F/K (son 4Ç)','x',1],['roe','Özkaynak kârlılığı (son 4Ç)','%',1],['nim','Net faiz geliri / aktif (son 4Ç)','%',2],['ldr','Kredi / mevduat','%',1],['cir','Gider / gelir (YB)','%',1],['cor','Risk maliyeti (son 4Ç)','%',2],['eqr','Özkaynak / aktif','%',1]]:[['pddd','PD/DD','x',2],['fk','F/K (son 4Ç)','x',1],['gm','Brüt marj (YB)','%',1],['om','Faaliyet marjı (YB)','%',1],['nm','Net marj (YB)','%',1],['eqr','Özkaynak / varlık','%',1]]).concat([fdtDef]);
+  const secVar=sigPeers(c).length>=3;
   return `<div class="panel s7"><div class="ph"><h2>Oranlar</h2><span class="sub">${PUB?'Boş kalan dönemin nedeni altta yazar.':'Turuncu nokta: bu sürümde raporlanan kalemlerden hesaplanan değer. Boş kalan dönemin nedeni üzerine gelince yazar.'}</span></div><div class="smalls">${defs.map(([k,l,u,d])=>{
-    const vs=R.map(r=>r[k]??null);const last=[...R].reverse().find(r=>r[k]!=null);const na=R.filter(r=>r[k]==null).map(r=>r.na_margin&&['gm','om','nm'].includes(k)?r.na_margin:k==='fk'?(r.na_fk||r.na_mkt):(r.na_mkt||'')).filter(Boolean);
+    const vs=R.map(r=>ratV(c,r,k));const li=vs.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).at(-1);const last=li!=null?R[li]:null;const lv=li!=null?vs[li]:null;
+    const dy0=Math.min(...(c.div||[]).map(d=>d.y).filter(Boolean));const na=R.filter((r,i)=>vs[i]==null).map(r=>k==='fdt'?(r.na_mkt||(isFinite(dy0)&&+r.p.slice(0,4)-(r.p.slice(5,7)==='12'?0:1)<dy0?`temettü verisi ${dy0} öncesinde yok`:'son tam yılda temettü yok')):r.na_margin&&['gm','om','nm'].includes(k)?r.na_margin:k==='fk'?(r.na_fk||r.na_mkt):(r.na_mkt||'')).filter(Boolean);
     const reason=na.length?[...new Set(na)].slice(0,2).join(' · '):'';
-    return `<div class="small"><h4>${l}</h4><div class="v">${last?nf(last[k],d)+(u==='x'?'x':'%'):'—'}</div>${spark(vs,{w:200,h:56,dots:R.map(r=>!PUB&&r.calc?.[k]?'var(--p-calc)':null),labels:R.map(r=>QL(r.p)),unit:u})}<div class="note" style="margin:0">${last?QL(last.p):''}${reason?' · Boş dönem: '+esc(reason)+' ('+na.length+')':''}</div></div>`}).join('')}</div></div>`;
+    const S=secVar?R.map(r=>ratSec(c,k,r.p)):[];const ref=S.length&&S.some(Boolean)?S.map(o=>o?o.m:null):null;const sl=last?S[li]:null;
+    const sat=sl?`<div class="note" style="margin:0 0 2px">Sektör medyanı ${nf(sl.m,d)}${u==='x'?'x':'%'} · ${sl.n} şirket</div>`:'';
+    return `<div class="small"><h4>${l}</h4><div class="v">${last?nf(lv,d)+(u==='x'?'x':'%'):'—'}</div>${sat}${spark(vs,{w:200,h:56,dots:R.map(r=>!PUB&&r.calc?.[k]?'var(--p-calc)':null),labels:R.map(r=>QL(r.p)),unit:u,ref})}<div class="note" style="margin:0">${last?QL(last.p):''}${reason?' · Boş dönem: '+esc(reason)+' ('+na.length+')':''}</div></div>`}).join('')}</div>
+  <p class="note">${secVar?`Kesikli çizgi: Sonar'daki ${esc(c.grp||'')} grubundan aynı türde şirketlerin o çeyrekteki medyanı (Sonar hesabı; şirketlerin KAP raporlarından, en az 3 şirket). `:`Sektör kıyası yok: Sonar'da bu gruptan aynı türde 3'ten az şirket var. `}${fin?'Piyasa değeri / temettü = piyasa değeri ÷ ':'Firma değeri / temettü = (piyasa değeri + net borç) ÷ '}son tam ödeme yılında ödenen brüt temettü (Aralık çeyreğinde o yıl, diğer çeyreklerde bir önceki yıl; Sonar hesabı). Değer, ${fin?'piyasa':'firma'} değerinin yıllık temettünün kaç katı olduğunu gösterir.</p></div>`;
 }
 function divRefPrice(c,d){
   if(d.ref)return d.ref;
@@ -1377,7 +1394,7 @@ function spMove(e){const svg=e.target.closest&&e.target.closest('svg[data-spark]
   const n=m.v.length;if(n<2)return;const xv=svgVX(svg,e.clientX,m.w);let i=Math.round((xv-4)/((m.w-8)/(n-1)));i=Math.max(0,Math.min(n-1,i));
   if(m.v[i]==null){let best=-1;for(let d=1;d<n;d++){if(m.v[i-d]!=null){best=i-d;break}if(m.v[i+d]!=null){best=i+d;break}}if(best<0)return;i=best}
   const hv=svg.querySelector('.hv');const x=4+i*(m.w-8)/(n-1);if(hv){hv.setAttribute('x1',x);hv.setAttribute('x2',x);hv.setAttribute('opacity',1)}
-  showTip(e,`<div class="eyebrow">${esc(m.l[i]||'')}</div><b>${esc(spFmt(m.v[i],m.u))}</b>`)}
+  showTip(e,`<div class="eyebrow">${esc(m.l[i]||'')}</div><b>${esc(spFmt(m.v[i],m.u))}</b>${m.r?`<div class="note" style="margin:2px 0 0">Sektör medyanı: ${esc(spFmt(m.r[i],m.u))}</div>`:''}`)}
 function spLeave(e){const svg=e.target.closest&&e.target.closest('svg[data-spark]');if(!svg)return;const hv=svg.querySelector('.hv');if(hv)hv.setAttribute('opacity',0);hideTip()}
 document.addEventListener('pointermove',e=>{if(e.target.closest&&e.target.closest('svg[data-spark]'))spMove(e)});
 document.addEventListener('pointerout',e=>{const svg=e.target.closest&&e.target.closest('svg[data-spark]');if(svg&&!svg.contains(e.relatedTarget))spLeave(e)});
