@@ -14,9 +14,15 @@ a{color:var(--ac)}.cta{background:var(--bg);border:1px solid var(--line);border-
 footer{font-size:13px;color:var(--mu);padding-top:18px;padding-bottom:40px}</style></head>
 <body><div id="sonar-perde" style="position:fixed;inset:0;z-index:2147483647;background:#0B2545;display:flex;align-items:center;justify-content:center;padding:24px">
 <img src="/marka/sonar-logo-koyu-zemin.svg" alt="Sonar" width="240" height="75" style="width:min(240px,60vw);height:auto"></div>
-<script>(function(){var p=document.getElementById('sonar-perde'),ok=false;
-try{ok=!!localStorage.getItem('sonar-oturum')||/access_token=/.test(location.hash)}catch(e){}
-if(ok)p.remove();else document.documentElement.style.overflow='hidden'})();</script><header><a href="/"><img src="/marka/sonar-ikon.svg" alt="" width="28" height="28" style="border:0;width:28px">sonar</a><nav><a href="/haberler/">Haberler</a></nav></header>
+<script>(function(){var p=document.getElementById('sonar-perde'),d=document.documentElement,LS='sonar-oturum',OK='sonar-perde-ok';
+var U='https://orlkjosnipauagkjedmc.supabase.co',K='sb_publishable_Ucd2ut4W7dUcm2UaHMCBTA_E3RLNdUQ';
+function kaldir(){p.remove();d.style.overflow=''}
+var ot=null,sub='';try{ot=JSON.parse(localStorage.getItem(LS)||'null');sub=ot&&ot.at?JSON.parse(atob(ot.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub:''}catch(e){}
+d.style.overflow='hidden';if(!sub)return;
+try{if(localStorage.getItem(OK)===sub)return kaldir()}catch(e){}
+function jeton(){if(ot.exp-60>Date.now()/1e3)return Promise.resolve(ot.at);
+ return fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:ot.rt})}).then(function(r){return r.json()}).then(function(j){if(!j.access_token)throw 0;ot={at:j.access_token,rt:j.refresh_token,exp:Date.now()/1e3+(j.expires_in||3600)};localStorage.setItem(LS,JSON.stringify(ot));return ot.at})}
+jeton().then(function(t){return fetch(U+'/rest/v1/rpc/yonetici_mi',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'})}).then(function(r){return r.json()}).then(function(v){if(v===true){try{localStorage.setItem(OK,sub)}catch(e){}kaldir()}}).catch(function(){})})();</script><header><a href="/"><img src="/marka/sonar-ikon.svg" alt="" width="28" height="28" style="border:0;width:28px">sonar</a><nav><a href="/haberler/">Haberler</a></nav></header>
 <main><article><div class="eyebrow">KAP haberi · Enka İnşaat · 04.11.2026</div><h1>ENKAI: Kurumsal Yönetim Derecelendirme Not Bildirimi</h1><p>Saha Derecelendirme, Enka İnşaat&#x27;ın kurumsal yönetim uyum notunu 9,47 olarak belirledi.</p><ul><li>Not geçerlilik başlangıcı 04.11.2026; derecelendirme sözleşmesi 08.05.2026 – 08.05.2028.</li><li>Alt başlık notları (100 üzerinden): Pay Sahipleri 95,43 (ağırlık %25), Kamuyu Aydınlatma ve Şeffaflık 97,72 (%25), Menfaat Sahipleri 98,82 (%15), Yönetim Kurulu 90,31 (%35).</li><li>Ağırlıklı toplam not 94,72 (10 üzerinden 9,47).</li></ul><p>Açıklamada önceki nota ya da değişiklik gerekçesine yer verilmedi.</p><p class="src"><b>Kaynak:</b> <a href="https://www.kap.org.tr/tr/Bildirim/1692260" rel="noopener">KAP · Kurumsal Yönetim Derecelendirme Not Bildirimi</a></p><p class="src"><i>Yatırım tavsiyesi değildir.</i></p></article>
 <a class="app" href="/haber/enkai-1692260/">Sonar'da grafik ve verilerle aç →</a></main>
 <footer>Sonar · Borsa İstanbul şirketlerinin KAP kaynaklı finansal verileri. Yatırım tavsiyesi değildir.</footer></body></html>
