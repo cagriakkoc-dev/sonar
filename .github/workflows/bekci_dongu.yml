@@ -37,7 +37,10 @@ jobs:
           BITIS=$(( $(date +%s) + 340*60 ))
           while [ "$(date +%s)" -lt "$BITIS" ]; do
             git pull -q --rebase || git rebase --abort || true
-            TETIK=${TETIK:-0} python3 bekci/bekci.py || echo "bekçi hatası"
+            TETIK=${TETIK:-0} python3 bekci/bekci.py > /tmp/bekci.log 2>&1 || echo "bekçi hatası" >> /tmp/bekci.log
+            cat /tmp/bekci.log
+            # KAP istek sınırı (429) ya da KAP hatası: bir sonraki bekleme uzun (aşağıda ARA=600)
+            if grep -qE "429|KAP hatası" /tmp/bekci.log; then YAVAS=1; else YAVAS=0; fi
             git add bekci/ public/veri/ 2>/dev/null || git add bekci/
             ADDED=$(git diff --cached --numstat | awk '{s+=$1} END {print s+0}')
             FILES=$(git diff --cached --name-only | grep -v '^bekci/state.json$' | wc -l)
@@ -56,9 +59,11 @@ jobs:
             else
               git reset -q; git checkout -q -- bekci/state.json 2>/dev/null || true
             fi
-            # TR 08:00–23:59 (UTC 05–20) 10 dakikada bir, gece saatte bir
+            # TR 08:00–23:59 (UTC 05–20) 2 dakikada bir (KAP'ta yayından sitede görünmeye süreyi kısaltmak için; 8 Ara 2026), gece saatte bir.
+            # KAP 429/hata verdiyse o tur 10 dakika beklenir.
             H=$(date -u +%H); H=$((10#$H))
-            if [ $H -ge 5 ] && [ $H -le 20 ]; then ARA=600; else ARA=3600; fi
+            if [ $H -ge 5 ] && [ $H -le 20 ]; then ARA=120; else ARA=3600; fi
+            if [ "${YAVAS:-0}" = 1 ] && [ $ARA -lt 600 ]; then ARA=600; echo "KAP hatası: 10 dk bekleniyor"; fi
             KALAN=$(( BITIS - $(date +%s) )); [ $KALAN -le 0 ] && break
             # bekleme süresince Telegram dinlenir; /kontrol gelirse bekleme erken biter
             RC=0; python3 bekci/bekle.py $(( ARA < KALAN ? ARA : KALAN )) || RC=$?
