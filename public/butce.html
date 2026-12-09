@@ -53,6 +53,11 @@ a{color:var(--muted)}
   <div class="ust"><h1>Sonar · Bütçe</h1>
     <div><label class="not" for="ay">Ay </label><input type="month" id="ay"> <a href="/yonetim-yeni" class="not">Panel</a></div></div>
   <div class="kartlar" id="ozet"></div>
+  <div class="kutu" id="tavan"></div>
+  <div class="kutu"><h2>Notlar</h2>
+    <textarea id="notlar" rows="10" style="width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)"></textarea>
+    <div class="form" style="margin-top:8px"><button id="notkaydet" type="button">Notları kaydet</button><small class="not" id="notguncel"></small></div>
+  </div>
   <div class="kutu"><h2>Bu ayın kalemleri</h2><div class="tablo"><table id="kalemler"></table></div>
     <p class="not">Tutarlar girildiği para biriminde; TL karşılığı o ayın ortalama kuruyla (TCMB, Sonar makro verisi). Yıllık kalemler aylığa bölünür.</p>
     <form class="form" id="kf"><b>Bu aya kalem ekle:</b>
@@ -114,7 +119,7 @@ $('#giris').onsubmit=async e=>{e.preventDefault();const ep=$('#ep').value.trim()
   const r=await istek('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+'/butce'),{method:'POST',body:JSON.stringify({email:ep,create_user:false})}).catch(()=>({ok:false,durum:0}));
   girisGoster(r.ok?'Bağlantı '+ep+' adresine gönderildi. E-postadaki bağlantıya bu tarayıcıda dokun.':(r.durum===429?'Çok sık denendi, birkaç dakika sonra dene.':'Bağlantı gönderilemedi ('+r.durum+').'),!r.ok);$('#gb').disabled=false};
 
-let S=[],K=[],KUR={fx:[],son:{}};
+let S=[],K=[],KUR={fx:[],son:{}},AY={tavan_usd:{deger:100},notlar:{deger:''}};
 const ayStr=d=>d.slice(0,7),simdi=new Date().toISOString().slice(0,7);
 const ayEkle=(a,n)=>{let [y,m]=a.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')};
 function kur(a,p){if(p==='TRY')return 1;const i=p==='USD'?1:2,f=KUR.fx.find(x=>x[0]===a);if(f&&f[i])return f[i];
@@ -139,8 +144,15 @@ function ciz(){
     <td><button class="hafif" data-ssil="${s.id}">Sil</button></td></tr>`).join('');
   const A=[...Array(12).keys()].map(i=>ayEkle(a,i-11)),T=A.map(x=>{const l=ayKalemleri(x);return [x,top(l,'gider'),top(l,'gelir')]}),mx=Math.max(1,...T.map(x=>Math.max(x[1],x[2])));
   $('#gecmis').innerHTML='<tr><th>Ay</th><th class="s">Gider (TL)</th><th></th><th class="s">Gelir (TL)</th><th></th><th class="s">Fark</th></tr>'+T.reverse().map(([x,g,l])=>`<tr><td>${x}</td><td class="s">${fmt(g)}</td><td style="width:22%"><span class="bar" style="width:${g/mx*100}%"></span></td><td class="s">${fmt(l)}</td><td style="width:22%"><span class="bar g" style="width:${l/mx*100}%"></span></td><td class="s ${l-g<0?'gider':'gelir'}">${fmt(l-g)}</td></tr>`).join('');
+  tavanCiz(G/u);
   fiyat();
 }
+function tavanCiz(gUsd){   // aylık tavan (USD, butce_ayar): %80 üstü sarı, aşınca kırmızı
+  const t=+AY.tavan_usd.deger||0,o=t?gUsd/t*100:0,renk=o>100?'var(--err)':o>80?'#d9a400':'var(--ok)';
+  $('#tavan').innerHTML=`<h2>Aylık tavan</h2><div class="form"><label>Tavan (USD) <input id="tavanin" type="number" min="0" step="1" value="${t}" style="width:90px"></label>
+    <span>Bu ay gider <b>≈ ${fmt(gUsd,0)} $</b> · tavanın <b style="color:${renk}">%${fmt(o,0)}</b>${o>100?' · <b class="err">tavan aşıldı</b>':''}</span></div>
+    <div style="height:10px;border-radius:6px;background:var(--line);margin-top:10px;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,o)}%;background:${renk}"></span></div>`}
+async function ayarYaz(anahtar,deger){await rest('butce_ayar',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({anahtar,deger,guncel:new Date().toISOString()})});AY[anahtar]={deger,guncel:new Date().toISOString()}}
 function fiyat(){
   const a=$('#ay').value||simdi,f=+$('#pf').value||0,k=(+$('#pk').value||0)/100,v=(+$('#pv').value||0)/100,u=+$('#pu').value||0;
   const G=$('#pg').value==='ort'?[0,1,2].map(i=>top(ayKalemleri(ayEkle(a,-i)),'gider')).reduce((n,x)=>n+x,0)/3:top(ayKalemleri(a),'gider');
@@ -148,10 +160,13 @@ function fiyat(){
   $('#phesap').innerHTML=`<table><tr><td>Aylık gider tabanı</td><td class="s"><b>${fmt(G)} TL</b></td></tr><tr><td>Abone başına net gelir</td><td class="s">${fmt(net,2)} TL</td></tr>
     <tr><td>Gideri karşılayan abone sayısı</td><td class="s"><b>${ba===null?'—':fmt(ba)}</b></td></tr><tr><td>Kullanıcı başına aylık gider (${fmt(u)} kullanıcı)</td><td class="s">${u?fmt(G/u,2)+' TL':'—'}</td></tr>
     ${u&&ba!==null?`<tr><td>Gerekli abone oranı</td><td class="s">%${fmt(ba/u*100,1)}</td></tr>`:''}</table>`}
-async function yukle(){[S,K]=await Promise.all([rest('butce_sabit?select=*&order=tur,saglayici'),rest('butce_kalem?select=*&order=ay.desc')]);ciz()}
+async function yukle(){let A;[S,K,A]=await Promise.all([rest('butce_sabit?select=*&order=tur,saglayici'),rest('butce_kalem?select=*&order=ay.desc'),rest('butce_ayar?select=*').catch(()=>[])]);
+  for(const x of A||[])AY[x.anahtar]=x;$('#notlar').value=AY.notlar.deger||'';$('#notguncel').textContent=AY.notlar.guncel?'son güncelleme: '+new Date(AY.notlar.guncel).toLocaleString('tr-TR'):'';ciz()}
 const msg=(m,hata)=>{$('#durum').textContent=m;$('#durum').className='not'+(hata?' err':' ok');if(!hata)setTimeout(()=>{if($('#durum').textContent===m)$('#durum').textContent=''},2500)};
 const ilkGun=v=>v?v+'-01':null;
-document.addEventListener('change',async e=>{const el=e.target;if(el.id==='ay')return ciz();if(['pf','pk','pv','pu','pg'].includes(el.id))return fiyat();
+$('#notkaydet').onclick=async()=>{try{await ayarYaz('notlar',$('#notlar').value);$('#notguncel').textContent='son güncelleme: '+new Date().toLocaleString('tr-TR');msg('Notlar kaydedildi.')}catch(x){msg('Kaydedilemedi: '+x.message,true)}};
+document.addEventListener('change',async e=>{const el=e.target;if(el.id==='ay')return ciz();
+  if(el.id==='tavanin'){try{await ayarYaz('tavan_usd',+el.value||0);ciz();msg('Tavan kaydedildi.')}catch(x){msg('Kaydedilemedi: '+x.message,true)}return}if(['pf','pk','pv','pu','pg'].includes(el.id))return fiyat();
   const tr=el.closest('tr[data-id]');if(!tr||!el.dataset.f)return;let v=el.value;if(el.dataset.f==='tutar')v=+v||0;if(['baslangic','bitis'].includes(el.dataset.f))v=ilkGun(v);
   if(el.dataset.f==='baslangic'&&!v)return;
   try{await rest('butce_sabit?id=eq.'+tr.dataset.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({[el.dataset.f]:v})});const s=S.find(x=>x.id===tr.dataset.id);s[el.dataset.f]=v;ciz();msg('Kaydedildi.')}catch(x){msg('Kaydedilemedi: '+x.message,true)}});
