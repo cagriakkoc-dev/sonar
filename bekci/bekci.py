@@ -196,10 +196,22 @@ ONEMLI = re.compile(r"yatırım|sözleşme|ihale|temettü|kar pay|kâr pay|serma
 STATE = os.path.join(os.path.dirname(__file__), "state.json")
 # 17 Kas 2026 (Cagri): bekçi tüm BIST'i izler. SIRKETLER (bugünkü liste) için davranış aynı; listede olmayan şirketler
 # KAP'a tek şirket filtresiz istekle sorulur; yalnız "Finansal rapor" ve "Önemli" bildirimleri Telegram'a gider,
-# otomatik özet kuyruğuna yalnız sitede sayfası olanlar (public/sirket/<kod>/) girer; SonarBIST'e gönderilmez.
+# otomatik özet kuyruğuna yalnız sitede sayfası olanlar (public/veri/sirketler.json) girer; SonarBIST'e gönderilmez.
 # Kapatmak için ortamda BEKCI_TUM=0.
 TUM_BIST = os.environ.get("BEKCI_TUM", "1") == "1"
-SITE_SIRKET = os.path.join(os.path.dirname(__file__), "..", "public", "sirket")
+SITE_LISTE = os.path.join(os.path.dirname(__file__), "..", "public", "veri", "sirketler.json")
+_SITE_KODLARI = []
+
+
+def site_kodlari():
+    """Sitede sayfası olan şirketler: yayının açık depoya yazdığı public/veri/sirketler.json (Yol B, 9 Ara 2026: site kopyası
+    public/sirket açık depodan kalkıyor). Bir kez okunur; okunamazsa boş küme."""
+    if not _SITE_KODLARI:
+        try: _SITE_KODLARI.append({c["t"] for c in json.load(open(SITE_LISTE, encoding="utf-8"))["sirketler"]})
+        except Exception as e:
+            print("şirket listesi okunamadı:", repr(e)[:150]); _SITE_KODLARI.append(set())
+    return _SITE_KODLARI[0]
+
 KUYRUK_YENI = "/tmp/sonar_kuyruk_yeni"   # bu çalışmada kuyruğa kayıt eklendiyse yazılır (döngü otomatik özeti tetikler)
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 
@@ -349,7 +361,7 @@ def main():
             if not etiket:
                 continue   # listede olmayan şirketlerde yalnız finansal rapor ve önemli bildirim
             donem = f" · {d['year']} {d['ruleType']}" if fr and d.get("year") else ""
-            if os.path.exists(os.path.join(SITE_SIRKET, t.lower(), "index.html")):
+            if t in site_kodlari():
                 try:
                     dosyalar = indir(d["disclosureIndex"])
                 except Exception as e:

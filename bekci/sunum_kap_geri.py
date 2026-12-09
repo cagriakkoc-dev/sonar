@@ -6,7 +6,8 @@ B = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, B)
 import sunum
 
 GUN = int(sys.argv[1]) if len(sys.argv) > 1 else 365
-SITE = os.path.join(B, "..", "public", "sirket")
+# sitede sayfası olan şirketler (Yol B, 9 Ara 2026: public/sirket yerine yayının yazdığı küçük liste)
+SITE = {c["t"] for c in json.load(open(os.path.join(B, "..", "public", "veri", "sirketler.json"), encoding="utf-8"))["sirketler"]}
 
 
 def kap(f, t):
@@ -34,7 +35,7 @@ def main():
         for d in R:
             kods = [k.strip() for k in (d.get("stockCodes") or "").split(",") if k.strip()]
             if not kods or not sunum.kap_sunum_mu(d): continue
-            k = next((x for x in kods if os.path.isdir(os.path.join(SITE, x.lower()))), None)
+            k = next((x for x in kods if x.upper() in SITE), None)
             if k: bul.append((k, d))
         print(f, len(R), "bildirim;", len(bul), "aday" + (" · UYARI: 2.000 sınırı" if len(R) >= 2000 else ""))
         f = t + datetime.timedelta(days=1); time.sleep(1.5)

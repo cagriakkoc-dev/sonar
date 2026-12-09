@@ -38,6 +38,15 @@ def beklenen(bugun):
 
 
 def veri():
+    # Yol B (9 Ara 2026): yayın public/veri/sirketler.json'a her şirketin dönem bilgilerini (tz) yazar; tam veri açık depoya gitmez
+    p = os.path.join(KOK, "public", "veri", "sirketler.json")
+    try: L = json.load(open(p, encoding="utf-8"))["sirketler"]
+    except Exception: L = []
+    if L and all("tz" in c for c in L):
+        return {"companies": [{"t": c["t"], "grp": c.get("grp"), "sector": c.get("sector"), "periods": [c["tz"]["son"]] if c["tz"].get("son") else [],
+                               "rat": [{"p": c["tz"]["oran"]}] if c["tz"].get("oran") else [], "summaries": [{"p": c["tz"]["ozet"]}] if c["tz"].get("ozet") else [],
+                               "divT": {"son": c["tz"].get("tem")}, "kpi": [{"k": "q", "m": m, "p": per} for m, per in (c["tz"].get("kpi") or {}).items()]}
+                              for c in L]}
     # geçiş 1-2. adım (2 Ara 2026): şirket başına tam veri public/veri/s/<KOD>.json; yoksa eski yol (index.html'e gömülü hafif veri)
     d = os.path.join(KOK, "public", "veri", "s")
     if os.path.isdir(d) and os.listdir(d):

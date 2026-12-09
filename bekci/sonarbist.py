@@ -6,7 +6,8 @@ import json, os, re, time, html, difflib, datetime, urllib.request, urllib.error
 BASE = os.path.dirname(os.path.abspath(__file__))
 KAYIT = os.path.join(BASE, "sonarbist_kayit.json")
 DURDUR = os.path.join(BASE, "x_durdur")
-PUBLIC = os.path.join(BASE, "..", "public", "sirket")
+PUBLIC = os.path.join(BASE, "..", "public", "sirket")   # Yol B (9 Ara 2026): site kopyası açık depodan kalkıyor; buyukluk() burada "veri yok" döner (sunucu sürümü kendi buyukluk'unu kullanır)
+SIRKETLER = os.path.join(BASE, "..", "public", "veri", "sirketler.json")   # şirket adları (yayın yazar)
 ESIK = int(os.environ.get("SONARBIST_ESIK", "80"))
 DUSUK = int(os.environ.get("SONARBIST_DUSUK", "60"))  # gölge modda "paylaşılmazdı" olarak gösterilen alt sınır
 SAAT_TAVAN, GUN_TAVAN, DUSUK_TAVAN = 3, 12, 10
@@ -42,16 +43,14 @@ ADLAR = {"EUREN": "Europen Endüstri", "TCKRC": "Kıraç Galvaniz"}
 ADHATALI = {"Europower Enerji": "Europen Endüstri", "Europower": "Europen Endüstri", "Tecnik Çelik": "Kıraç Galvaniz"}
 _AD_ONBELLEK = {}
 def sirket_adi(hisse):
-    """Kısa şirket adı: önce ADLAR, sonra Sonar şirket sayfasının başlığı ("Ad (KOD) ..."); yoksa None."""
+    """Kısa şirket adı: önce ADLAR, sonra Sonar şirket listesindeki ad (public/veri/sirketler.json); yoksa None."""
     h = (hisse or "").upper()
     if not h: return None
     if h in ADLAR: return ADLAR[h]
     if h in _AD_ONBELLEK: return _AD_ONBELLEK[h]
     ad = None
     try:
-        s = open(os.path.join(PUBLIC, h.lower(), "index.html"), encoding="utf-8").read(6000)
-        m = re.search(r"<title>\s*(.+?)\s*\(" + re.escape(h) + r"\)", s)
-        if m: ad = html.unescape(m.group(1)).strip()
+        ad = next((c.get("name") for c in json.load(open(SIRKETLER, encoding="utf-8"))["sirketler"] if c.get("t") == h), None) or None
     except Exception: pass
     _AD_ONBELLEK[h] = ad
     return ad

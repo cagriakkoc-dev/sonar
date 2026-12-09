@@ -22,8 +22,9 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             bekci
-            public/sirket
-            public/veri
+            public/veri/sirketler.json
+            public/veri/sunumlar.json
+          sparse-checkout-cone-mode: false
       - name: Tara
         run: python3 -u bekci/sunum_kap_geri.py 365 2>&1 | tee bekci/istek/sunum_kap_son.log
       - name: Kaydet
