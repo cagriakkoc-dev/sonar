@@ -1,16 +1,16 @@
 {
- "zaman": "2026-12-09 22:24",
+ "zaman": "2026-12-11 00:18",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
-  "guncel": 582,
-  "bekleyen_kuyruk": 47,
-  "elle": 119,
+  "guncel": 584,
+  "bekleyen_kuyruk": 0,
+  "elle": 136,
   "sorun": {
    "elle": 1,
-   "gösterge": 24,
-   "otomasyon": 1,
-   "rakam": 36
+   "gösterge": 25,
+   "oran": 1,
+   "rakam": 34
   }
  },
  "sorunlar": [
@@ -225,10 +225,10 @@
    "metin": "KONTR: son dönem 2026-06, beklenen 2026-09"
   },
   {
-   "k": "fin:ALVES:2026-09",
-   "tur": "rakam",
+   "k": "rat:ALVES:2026-09",
+   "tur": "oran",
    "t": "ALVES",
-   "metin": "ALVES: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 2 finansal rapor bekliyor)"
+   "metin": "ALVES: oranlar 2026-06, finansallar 2026-09"
   },
   {
    "k": "fin:BALAT:2026-09",
@@ -273,10 +273,10 @@
    "metin": "BIMAS: 4 sektöre özgü gösterge 2026-06'de kaldı (Benzer mağaza satış büyümesi · tek çeyrek, FİLE online satış payı, Mağaza sayısı (grup toplamı)…)"
   },
   {
-   "k": "fin:MAVI:2026-09",
-   "tur": "rakam",
+   "k": "kpi:MAVI:2026-09",
+   "tur": "gösterge",
    "t": "MAVI",
-   "metin": "MAVI: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 2 finansal rapor bekliyor)"
+   "metin": "MAVI: 1 sektöre özgü gösterge 2026-06'de kaldı (Mağaza sayısı · Türkiye)"
   },
   {
    "k": "kpi:MGROS:2026-09",
@@ -375,16 +375,10 @@
    "metin": "TKFEN: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi · taahhüt)"
   },
   {
-   "k": "oto:2026-12-09",
-   "tur": "otomasyon",
-   "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 2 kayıt var (en eskisi 09.12.2026 16:05:12); otomatik özetin son çalışması: 2026-12-09T13:02:01.958205Z"
-  },
-  {
-   "k": "elle:119",
+   "k": "elle:136",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 119 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 136 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -945,7 +939,7 @@
    "grp": "Bilişim",
    "son": "2026-09",
    "oran": "2026-09",
-   "ozet": null,
+   "ozet": "2026-09",
    "gosterge": {
     "sayi": 0,
     "geride": []
@@ -5066,9 +5060,9 @@
   {
    "t": "ALVES",
    "grp": "Metal eşya ve makine",
-   "son": "2026-06",
+   "son": "2026-09",
    "oran": "2026-06",
-   "ozet": null,
+   "ozet": "2026-09",
    "gosterge": {
     "sayi": 0,
     "geride": []
@@ -5711,12 +5705,14 @@
   {
    "t": "MAVI",
    "grp": "Perakende",
-   "son": "2026-06",
-   "oran": "2026-06",
-   "ozet": null,
+   "son": "2026-09",
+   "oran": "2026-09",
+   "ozet": "2026-09",
    "gosterge": {
     "sayi": 1,
-    "geride": []
+    "geride": [
+     "Mağaza sayısı · Türkiye"
+    ]
    }
   },
   {
@@ -7254,8 +7250,9 @@
   }
  ],
  "yeni": [
-  "oto:2026-12-09",
-  "elle:119"
+  "rat:ALVES:2026-09",
+  "kpi:MAVI:2026-09",
+  "elle:136"
  ],
  "hafta": "2026-50"
 }
