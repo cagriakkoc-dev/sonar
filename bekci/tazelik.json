@@ -1,15 +1,14 @@
 {
- "zaman": "2026-12-11 00:18",
+ "zaman": "2026-12-12 01:22",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 584,
   "bekleyen_kuyruk": 0,
-  "elle": 136,
+  "elle": 149,
   "sorun": {
    "elle": 1,
    "gösterge": 25,
-   "oran": 1,
    "rakam": 34
   }
  },
@@ -225,12 +224,6 @@
    "metin": "KONTR: son dönem 2026-06, beklenen 2026-09"
   },
   {
-   "k": "rat:ALVES:2026-09",
-   "tur": "oran",
-   "t": "ALVES",
-   "metin": "ALVES: oranlar 2026-06, finansallar 2026-09"
-  },
-  {
    "k": "fin:BALAT:2026-09",
    "tur": "rakam",
    "t": "BALAT",
@@ -375,10 +368,10 @@
    "metin": "TKFEN: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi · taahhüt)"
   },
   {
-   "k": "elle:136",
+   "k": "elle:149",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 136 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 149 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -5061,7 +5054,7 @@
    "t": "ALVES",
    "grp": "Metal eşya ve makine",
    "son": "2026-09",
-   "oran": "2026-06",
+   "oran": "2026-09",
    "ozet": "2026-09",
    "gosterge": {
     "sayi": 0,
@@ -7250,9 +7243,7 @@
   }
  ],
  "yeni": [
-  "rat:ALVES:2026-09",
-  "kpi:MAVI:2026-09",
-  "elle:136"
+  "elle:149"
  ],
  "hafta": "2026-50"
 }
