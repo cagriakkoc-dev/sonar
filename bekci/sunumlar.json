@@ -98,7 +98,7 @@
     "u": "https://www.tupras.com.tr/assets/uploads/yatirimci-iliskileri/sunum/yatirimci-sunumu-subat-2026.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "ANHYT": {
   "sayfa": "https://www.anadoluhayat.com.tr/yatirimci-iliskileri/yatirimci-sunumlari",
@@ -232,7 +232,7 @@
     "u": "https://www.anadoluhayat.com.tr/files/yatirimci-iliskileri/yatirimci-sunumlari/2024/2024%2012%2031%20Yat%C4%B1r%C4%B1mc%C4%B1%20Sunumu.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "AVPGY": {
   "sayfa": "https://www.avrupakentgyo.com/tr/yatirimci-iliskileri/raporlar-ve-sunumlar/yatirimci-sunumlari/",
@@ -307,12 +307,12 @@
     "u": "https://www.avrupakentgyo.com/PDF/Avrupakent-GYO-Yatirimci-Sunumu-3C-2024.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "FROTO": {
   "sayfa": "https://www.fordotosan.com.tr/tr/yatirimcilar/sunumlar/yatirimci-sunumlari",
   "not": "Ford Otosan yatırımcı sunumunu (pazar payı, satış adetleri) her ay günceller.",
-  "kontrol": "2026-12-12T02:18Z",
+  "kontrol": "2026-12-12T08:18Z",
   "gorulen": [
    "https://www.fordotosan.com.tr/doc/3afS2woYnr9U-mjsmVAZRrlNDZ-8OfoyXPzRM1PruJaiUa9mhY9Jzrk9s7m9upZQqCrTNyTHebvTYVCrwxIncjqUKZX-YBBZRexe7VF1h-NadbRb_dJIVA2uovKHiCmNC9ZFr28TgNk4wvzJvbL47w2",
    "https://www.fordotosan.com.tr/doc/4W3KZC_c6mWCn8X0LsJzt5deV7gNBudVNT3FwKG2OijkM-h7S5IdL5jndhMBjiyT69IEHKFkL38Azo5EFiRgOFKzP-rRI6aatqeBzS3CDDrHEtXuz-LWMfmg0H5QxfylCtXkh88tB6PD0iRT6pCdMQ2",
@@ -532,7 +532,7 @@
     "u": "https://asset.aksa.com/media-data/docs/2025/07/11/aksa-yatirimci-tr-sunum-2024-mart-tzqh3ja4.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "ALTNY": {
   "liste": [
@@ -2689,7 +2689,7 @@
     "u": "https://investor.turkishairlines.com/documents/aydinlatma-metni.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "SAHOL": {
   "sayfa": "https://yatirimciiliskileri.sabanci.com/tr/finansal-raporlar-ve-yayinlar/sunumlar-liste/Yatirimci-Sunumlari/40/0/0",
@@ -2846,7 +2846,7 @@
     "u": "https://yatirimciiliskileri.sabanci.com/tr/images/pdf/sabanci-holding-aralik-2025-strateji-sunumu.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "HALKB": {
   "sayfa": "https://www.halkbank.com.tr/tr/yatirimci-iliskileri/finansal-bilgiler/finansal-bilgiler/mali-yapi-sunumlari",
@@ -3064,7 +3064,7 @@
     "u": "https://www.yapikrediinvestorrelations.com/tr/images/pdf/sunumlar/2023/yapi_kredi_9a23_finansal_sonuclara_iliskin_sunum.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "CCOLA": {
   "sayfa": "https://www.cci.com.tr/yatirimci-iliskileri/finansal-veriler-ve-sunumlar",
@@ -3083,7 +3083,8 @@
     "u": "https://ccicomtrcdn.cci.com.tr/global/documents/yatirimci-iliskileri/yatirimci-sunumu/Investor%20Presentation_27.11.2026.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z",
+  "hata": "ValueError('sayfada sunum bağlantısı bulunamadı')"
  },
  "ENKAI": {
   "sayfa": "https://www.enka.com/investor-relations/annual-reports/",
@@ -3151,7 +3152,8 @@
     "u": "https://www.enka.com/wp-content/uploads/2023/05/ENKA_PRESENTATION_1Q_2023-.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z",
+  "hata": "URLError(TimeoutError('_ssl.c:1063: The handshake operation timed out'))"
  },
  "PETKM": {
   "sayfa": "https://www.petkim.com.tr/yatirimci-sunumlari",
@@ -3214,7 +3216,7 @@
     "u": "https://www.petkim.com.tr/assets/uploads/1Q2024_Earnings_Presentation_29052024_TR_v2.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "ARCLK": {
   "sayfa": "https://www.arcelikglobal.com/tr/sirket/raporlar-ve-sunumlar/finansal-sonuc-sunumlari/",
@@ -3262,7 +3264,7 @@
     "u": "https://www.arcelikglobal.com/media/sqjmxyle/beko_2q24-earnings-presentation_tr.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "TAVHL": {
   "sayfa": "https://ir.tav.aero/tr-TR",
@@ -3285,7 +3287,8 @@
     "u": "https://ir.tav.aero/uploads/documents/Documents21102026194252_.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z",
+  "hata": "URLError(TimeoutError('timed out'))"
  },
  "TTKOM": {
   "sayfa": "https://www.ttyatirimciiliskileri.com.tr/tr-tr/mali-operasyonel-veriler/sayfalar/yatirimci-sunumlari",
@@ -3416,7 +3419,7 @@
     "u": "https://www.ttyatirimciiliskileri.com.tr/media/p53nm3ij/yatirimci-sunumu-4c-23-060524.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "AEFES": {
   "sayfa": "https://www.anadoluefes.com/tablo/305/yatirimci-iliskileri/sunumlar",
@@ -3434,7 +3437,7 @@
     "u": "https://anadoluefes.com/Upload/Docs/2025/Anadolu-Efes-Investor-Presentation-FY2024.pdf"
    }
   ],
-  "kontrol": "2026-12-12T02:18Z"
+  "kontrol": "2026-12-12T08:18Z"
  },
  "PCILT": {
   "liste": [
