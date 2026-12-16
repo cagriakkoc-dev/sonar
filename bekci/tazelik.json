@@ -1,14 +1,15 @@
 {
- "zaman": "2026-12-15 02:20",
+ "zaman": "2026-12-16 04:30",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 584,
-  "bekleyen_kuyruk": 0,
-  "elle": 158,
+  "bekleyen_kuyruk": 2,
+  "elle": 160,
   "sorun": {
    "elle": 1,
    "gösterge": 25,
+   "otomasyon": 1,
    "rakam": 34
   }
  },
@@ -368,10 +369,16 @@
    "metin": "TKFEN: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi · taahhüt)"
   },
   {
-   "k": "elle:158",
+   "k": "oto:2026-12-16",
+   "tur": "otomasyon",
+   "t": "-",
+   "metin": "Kuyrukta 6 saatten eski 2 kayıt var (en eskisi 15.12.2026 18:11:21); otomatik özetin son çalışması: 2026-12-15T20:12:07.430317Z"
+  },
+  {
+   "k": "elle:160",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 158 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 160 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -7243,7 +7250,8 @@
   }
  ],
  "yeni": [
-  "elle:158"
+  "oto:2026-12-16",
+  "elle:160"
  ],
  "hafta": "2026-50"
 }
