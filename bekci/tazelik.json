@@ -1,10 +1,10 @@
 {
- "zaman": "2026-12-17 14:55",
+ "zaman": "2026-12-17 22:56",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 584,
-  "bekleyen_kuyruk": 18,
+  "bekleyen_kuyruk": 43,
   "elle": 169,
   "sorun": {
    "elle": 1,
@@ -204,7 +204,7 @@
    "k": "fin:UMPAS:2026-09",
    "tur": "rakam",
    "t": "UMPAS",
-   "metin": "UMPAS: son dönem 2023-12, beklenen 2026-09"
+   "metin": "UMPAS: son dönem 2023-12, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
   },
   {
    "k": "fin:SODSN:2026-09",
@@ -372,7 +372,7 @@
    "k": "oto:2026-12-17",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 3 kayıt var (en eskisi 17.12.2026 08:29:14); otomatik özetin son çalışması: 2026-12-17T05:43:23.198368Z"
+   "metin": "Kuyrukta 6 saatten eski 9 kayıt var (en eskisi 17.12.2026 08:52:16); otomatik özetin son çalışması: 2026-12-17T13:13:24.166916Z"
   },
   {
    "k": "elle:169",
@@ -7249,9 +7249,6 @@
    }
   }
  ],
- "yeni": [
-  "oto:2026-12-17",
-  "elle:169"
- ],
+ "yeni": [],
  "hafta": "2026-50"
 }
