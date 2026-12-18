@@ -1,10 +1,10 @@
 {
- "zaman": "2026-12-17 22:56",
+ "zaman": "2026-12-18 14:36",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 584,
-  "bekleyen_kuyruk": 43,
+  "bekleyen_kuyruk": 19,
   "elle": 169,
   "sorun": {
    "elle": 1,
@@ -204,7 +204,7 @@
    "k": "fin:UMPAS:2026-09",
    "tur": "rakam",
    "t": "UMPAS",
-   "metin": "UMPAS: son dönem 2023-12, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
+   "metin": "UMPAS: son dönem 2026-06, beklenen 2026-09"
   },
   {
    "k": "fin:SODSN:2026-09",
@@ -369,10 +369,10 @@
    "metin": "TKFEN: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi · taahhüt)"
   },
   {
-   "k": "oto:2026-12-17",
+   "k": "oto:2026-12-18",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 9 kayıt var (en eskisi 17.12.2026 08:52:16); otomatik özetin son çalışması: 2026-12-17T13:13:24.166916Z"
+   "metin": "Kuyrukta 6 saatten eski 14 kayıt var (en eskisi 17.12.2026 08:52:16); otomatik özetin son çalışması: 2026-12-17T22:15:20.148186Z"
   },
   {
    "k": "elle:169",
@@ -4013,9 +4013,9 @@
   {
    "t": "UMPAS",
    "grp": "Holding",
-   "son": "2023-12",
-   "oran": "2023-12",
-   "ozet": null,
+   "son": "2026-06",
+   "oran": "2026-06",
+   "ozet": "2026-06",
    "gosterge": {
     "sayi": 0,
     "geride": []
@@ -7249,6 +7249,8 @@
    }
   }
  ],
- "yeni": [],
+ "yeni": [
+  "oto:2026-12-18"
+ ],
  "hafta": "2026-50"
 }
