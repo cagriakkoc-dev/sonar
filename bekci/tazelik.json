@@ -1,14 +1,15 @@
 {
- "zaman": "2026-12-19 22:16",
+ "zaman": "2026-12-20 14:06",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 584,
-  "bekleyen_kuyruk": 0,
+  "bekleyen_kuyruk": 1,
   "elle": 183,
   "sorun": {
    "elle": 1,
    "gösterge": 25,
+   "otomasyon": 1,
    "rakam": 34
   }
  },
@@ -366,6 +367,12 @@
    "tur": "gösterge",
    "t": "TKFEN",
    "metin": "TKFEN: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi · taahhüt)"
+  },
+  {
+   "k": "oto:2026-12-20",
+   "tur": "otomasyon",
+   "t": "-",
+   "metin": "Kuyrukta 6 saatten eski 1 kayıt var (en eskisi 19.12.2026 22:17:11); otomatik özetin son çalışması: 2026-12-19T21:24:48.162544Z"
   },
   {
    "k": "elle:183",
@@ -7243,7 +7250,7 @@
   }
  ],
  "yeni": [
-  "elle:183"
+  "oto:2026-12-20"
  ],
  "hafta": "2026-50"
 }
