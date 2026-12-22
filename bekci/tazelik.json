@@ -1,10 +1,10 @@
 {
- "zaman": "2026-12-22 01:44",
+ "zaman": "2026-12-22 15:57",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 584,
-  "bekleyen_kuyruk": 57,
+  "bekleyen_kuyruk": 22,
   "elle": 184,
   "sorun": {
    "elle": 1,
@@ -162,7 +162,7 @@
    "k": "fin:KAYSE:2026-09",
    "tur": "rakam",
    "t": "KAYSE",
-   "metin": "KAYSE: son dönem 2026-03, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
+   "metin": "KAYSE: son dönem 2026-06, beklenen 2026-09"
   },
   {
    "k": "fin:MERKO:2026-09",
@@ -372,7 +372,7 @@
    "k": "oto:2026-12-22",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 46 kayıt var (en eskisi 20.12.2026 18:34:14); otomatik özetin son çalışması: 2026-12-20T21:42:06.893403Z"
+   "metin": "Kuyrukta 6 saatten eski 12 kayıt var (en eskisi 20.12.2026 18:34:14); otomatik özetin son çalışması: 2026-12-22T00:47:35.547193Z"
   },
   {
    "k": "elle:184",
@@ -3133,9 +3133,9 @@
   {
    "t": "KAYSE",
    "grp": "Gıda ve içecek",
-   "son": "2026-03",
-   "oran": "2026-03",
-   "ozet": null,
+   "son": "2026-06",
+   "oran": "2026-06",
+   "ozet": "2026-06",
    "gosterge": {
     "sayi": 0,
     "geride": []
@@ -7249,8 +7249,6 @@
    }
   }
  ],
- "yeni": [
-  "oto:2026-12-22"
- ],
+ "yeni": [],
  "hafta": "2026-50"
 }
