@@ -1,10 +1,10 @@
 {
- "zaman": "2026-12-29 16:56",
+ "zaman": "2026-12-30 00:55",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 584,
-  "bekleyen_kuyruk": 29,
+  "bekleyen_kuyruk": 82,
   "elle": 233,
   "sorun": {
    "elle": 1,
@@ -360,7 +360,7 @@
    "k": "fin:KUYAS:2026-09",
    "tur": "rakam",
    "t": "KUYAS",
-   "metin": "KUYAS: son dönem 2026-06, beklenen 2026-09"
+   "metin": "KUYAS: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
   },
   {
    "k": "kpi:TKFEN:2026-09",
@@ -369,10 +369,10 @@
    "metin": "TKFEN: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi · taahhüt)"
   },
   {
-   "k": "oto:2026-12-29",
+   "k": "oto:2026-12-30",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 19 kayıt var (en eskisi 28.12.2026 09:00:14); otomatik özetin son çalışması: 2026-12-29T01:58:41.688118Z"
+   "metin": "Kuyrukta 6 saatten eski 66 kayıt var (en eskisi 28.12.2026 09:00:14); otomatik özetin son çalışması: 2026-12-29T01:58:41.688118Z"
   },
   {
    "k": "elle:233",
@@ -7249,6 +7249,8 @@
    }
   }
  ],
- "yeni": [],
+ "yeni": [
+  "oto:2026-12-30"
+ ],
  "hafta": "2026-50"
 }
