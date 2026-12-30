@@ -1,11 +1,11 @@
 {
- "zaman": "2026-12-30 16:08",
+ "zaman": "2026-12-31 00:39",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 585,
-  "bekleyen_kuyruk": 42,
-  "elle": 240,
+  "bekleyen_kuyruk": 71,
+  "elle": 241,
   "sorun": {
    "elle": 1,
    "gösterge": 25,
@@ -66,7 +66,7 @@
    "k": "fin:PAPIL:2026-09",
    "tur": "rakam",
    "t": "PAPIL",
-   "metin": "PAPIL: son dönem 2026-06, beklenen 2026-09"
+   "metin": "PAPIL: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
   },
   {
    "k": "fin:AYES:2026-09",
@@ -222,7 +222,7 @@
    "k": "fin:KONTR:2026-09",
    "tur": "rakam",
    "t": "KONTR",
-   "metin": "KONTR: son dönem 2026-06, beklenen 2026-09"
+   "metin": "KONTR: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
   },
   {
    "k": "fin:BALAT:2026-09",
@@ -363,16 +363,16 @@
    "metin": "TKFEN: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi · taahhüt)"
   },
   {
-   "k": "oto:2026-12-30",
+   "k": "oto:2026-12-31",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 29 kayıt var (en eskisi 28.12.2026 20:44:10); otomatik özetin son çalışması: 2026-12-29T23:51:59.371782Z"
+   "metin": "Kuyrukta 6 saatten eski 42 kayıt var (en eskisi 29.12.2026 07:30:09); otomatik özetin son çalışması: 2026-12-30T14:30:27.328234Z"
   },
   {
-   "k": "elle:240",
+   "k": "elle:241",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 240 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 241 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -7244,7 +7244,8 @@
   }
  ],
  "yeni": [
-  "elle:240"
+  "oto:2026-12-31",
+  "elle:241"
  ],
  "hafta": "2026-50"
 }
