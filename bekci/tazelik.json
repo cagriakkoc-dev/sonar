@@ -1,16 +1,16 @@
 {
- "zaman": "2026-12-30 00:55",
+ "zaman": "2026-12-30 16:08",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
-  "guncel": 584,
-  "bekleyen_kuyruk": 82,
-  "elle": 233,
+  "guncel": 585,
+  "bekleyen_kuyruk": 42,
+  "elle": 240,
   "sorun": {
    "elle": 1,
    "gösterge": 25,
    "otomasyon": 1,
-   "rakam": 34
+   "rakam": 33
   }
  },
  "sorunlar": [
@@ -357,12 +357,6 @@
    "metin": "GLRMK: 1 sektöre özgü gösterge 2026-06'de kaldı (Sipariş birikimi)"
   },
   {
-   "k": "fin:KUYAS:2026-09",
-   "tur": "rakam",
-   "t": "KUYAS",
-   "metin": "KUYAS: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
-  },
-  {
    "k": "kpi:TKFEN:2026-09",
    "tur": "gösterge",
    "t": "TKFEN",
@@ -372,13 +366,13 @@
    "k": "oto:2026-12-30",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 66 kayıt var (en eskisi 28.12.2026 09:00:14); otomatik özetin son çalışması: 2026-12-29T01:58:41.688118Z"
+   "metin": "Kuyrukta 6 saatten eski 29 kayıt var (en eskisi 28.12.2026 20:44:10); otomatik özetin son çalışması: 2026-12-29T23:51:59.371782Z"
   },
   {
-   "k": "elle:233",
+   "k": "elle:240",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 233 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 240 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -7161,9 +7155,9 @@
   {
    "t": "KUYAS",
    "grp": "İnşaat ve taahhüt",
-   "son": "2026-06",
-   "oran": "2026-06",
-   "ozet": null,
+   "son": "2026-09",
+   "oran": "2026-09",
+   "ozet": "2026-09",
    "gosterge": {
     "sayi": 0,
     "geride": []
@@ -7250,7 +7244,7 @@
   }
  ],
  "yeni": [
-  "oto:2026-12-30"
+  "elle:240"
  ],
  "hafta": "2026-50"
 }
