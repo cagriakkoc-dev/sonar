@@ -1,16 +1,16 @@
 {
- "zaman": "2026-12-31 00:39",
+ "zaman": "2026-12-31 16:28",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
-  "guncel": 585,
-  "bekleyen_kuyruk": 71,
-  "elle": 241,
+  "guncel": 587,
+  "bekleyen_kuyruk": 34,
+  "elle": 255,
   "sorun": {
    "elle": 1,
    "gösterge": 25,
    "otomasyon": 1,
-   "rakam": 33
+   "rakam": 31
   }
  },
  "sorunlar": [
@@ -61,12 +61,6 @@
    "tur": "rakam",
    "t": "INTEK",
    "metin": "INTEK: son dönem 2026-06, beklenen 2026-09"
-  },
-  {
-   "k": "fin:PAPIL:2026-09",
-   "tur": "rakam",
-   "t": "PAPIL",
-   "metin": "PAPIL: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
   },
   {
    "k": "fin:AYES:2026-09",
@@ -219,12 +213,6 @@
    "metin": "LIDER: 1 sektöre özgü gösterge 2026-06'de kaldı (Filo büyüklüğü (araç))"
   },
   {
-   "k": "fin:KONTR:2026-09",
-   "tur": "rakam",
-   "t": "KONTR",
-   "metin": "KONTR: son dönem 2026-06, beklenen 2026-09 (bekçi kuyruğunda 3 finansal rapor bekliyor)"
-  },
-  {
    "k": "fin:BALAT:2026-09",
    "tur": "rakam",
    "t": "BALAT",
@@ -366,13 +354,13 @@
    "k": "oto:2026-12-31",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 42 kayıt var (en eskisi 29.12.2026 07:30:09); otomatik özetin son çalışması: 2026-12-30T14:30:27.328234Z"
+   "metin": "Kuyrukta 6 saatten eski 24 kayıt var (en eskisi 30.12.2026 12:13:40); otomatik özetin son çalışması: 2026-12-30T23:49:09.562569Z"
   },
   {
-   "k": "elle:241",
+   "k": "elle:255",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 241 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 255 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -986,9 +974,9 @@
   {
    "t": "PAPIL",
    "grp": "Bilişim",
-   "son": "2026-06",
-   "oran": "2026-06",
-   "ozet": null,
+   "son": "2026-09",
+   "oran": "2026-09",
+   "ozet": "2026-09",
    "gosterge": {
     "sayi": 0,
     "geride": []
@@ -4999,9 +4987,9 @@
   {
    "t": "KONTR",
    "grp": "Mesleki hizmetler",
-   "son": "2026-06",
-   "oran": "2026-06",
-   "ozet": null,
+   "son": "2026-09",
+   "oran": "2026-09",
+   "ozet": "2026-09",
    "gosterge": {
     "sayi": 0,
     "geride": []
@@ -7244,8 +7232,7 @@
   }
  ],
  "yeni": [
-  "oto:2026-12-31",
-  "elle:241"
+  "elle:255"
  ],
  "hafta": "2026-50"
 }
