@@ -1,11 +1,11 @@
 {
- "zaman": "2027-01-01 00:31",
+ "zaman": "2027-01-01 16:56",
  "beklenen_donem": "2026-09",
  "ozet": {
   "sirket": 618,
   "guncel": 587,
-  "bekleyen_kuyruk": 49,
-  "elle": 259,
+  "bekleyen_kuyruk": 18,
+  "elle": 264,
   "sorun": {
    "elle": 1,
    "gösterge": 25,
@@ -354,13 +354,13 @@
    "k": "oto:2027-01-01",
    "tur": "otomasyon",
    "t": "-",
-   "metin": "Kuyrukta 6 saatten eski 27 kayıt var (en eskisi 30.12.2026 18:19:49); otomatik özetin son çalışması: 2026-12-31T14:41:43.361652Z"
+   "metin": "Kuyrukta 6 saatten eski 16 kayıt var (en eskisi 31.12.2026 07:45:22); otomatik özetin son çalışması: 2026-12-31T23:44:58.589425Z"
   },
   {
-   "k": "elle:259",
+   "k": "elle:264",
    "tur": "elle",
    "t": "-",
-   "metin": "Kuyrukta elle bakılacak 259 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
+   "metin": "Kuyrukta elle bakılacak 264 kayıt: ENJSA 1698936, KOCMT 1699236, GARAN 1699270, KLYPV 1699289, KOCMT 1699979, YYLGD 1699974"
   }
  ],
  "sirketler": [
@@ -7232,8 +7232,7 @@
   }
  ],
  "yeni": [
-  "oto:2027-01-01",
-  "elle:259"
+  "elle:264"
  ],
  "hafta": "2026-50"
 }
